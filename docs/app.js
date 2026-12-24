@@ -1,5 +1,5 @@
-import { resolveSong, searchSongs, PLATFORMS, UserError } from './resolve.js';
-import { webFetch, compareCovers } from './browser.js';
+import { resolveSong, searchSongs, PLATFORMS, UserError } from './resolve.js?v=3';
+import { webFetch, compareCovers } from './browser.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const DEMO = 'https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8';
@@ -21,15 +21,18 @@ async function submit(text, video, pick) {
   text = text.trim();
   if (!text) return $('q').focus();
   const mine = ++turn;
-  say(); $('results').hidden = true;
+  say(); $('results').hidden = true; $('who').hidden = true;
   $('go').disabled = true; $('go').textContent = 'Finding…';
   try {
     if (/spotify:|https?:\/\/|\.(com|link)\//i.test(text)) {
       const song = await find(text, pick);
       if (mine !== turn) return;
       if (song.choose) {
-        say(`Several artists have a song called “${song.title}”. Which one is it?`);
-        return showResults(song.choose, (c) => submit(text, video, c));
+        say(`Several artists have a song called “${song.title}”. Pick yours, or type the artist.`);
+        showResults(song.choose, (c) => submit(text, video, c));
+        $('who').hidden = false; $('artistname').value = '';
+        $('who').onsubmit = (e) => { e.preventDefault(); const artist = $('artistname').value.trim(); if (artist) { unlockSound(); submit(text, video, { artist }); } };
+        return;
       }
       $('q').value = '';
       // A YouTube link someone added by hand stays with the song.
@@ -47,7 +50,7 @@ async function submit(text, video, pick) {
 }
 
 function showResults(list, onPick) {
-  $('results').replaceChildren(...list.map((s) => row(s, () => onPick(s))));
+  $('results').replaceChildren(...list.map((s) => row(s, () => { unlockSound(); onPick(s); })));
   $('results').hidden = false;
 }
 
@@ -91,7 +94,7 @@ function drawShelf() {
 function play(song) {
   current = song;
   say();
-  $('results').hidden = true; $('empty').hidden = true; $('now').hidden = false;
+  $('results').hidden = true; $('who').hidden = true; $('empty').hidden = true; $('now').hidden = false;
   $('title').textContent = song.title;
   $('artist').textContent = [song.artist, song.album].filter(Boolean).join(', ');
   $('art').hidden = !song.art;
@@ -166,10 +169,11 @@ function playPreview(song, why) {
   player?.destroy(); player = null;
   $('video').hidden = true; $('sleeve').hidden = false;
   $('audio').hidden = !song.preview;
-  $('how').textContent = `${why} ${song.preview ? `Playing a 30-second preview from ${song.previewFrom ?? 'Apple Music'}.` : 'There’s no preview for this one.'}`.trim();
+  $('how').textContent = `${why} ${song.preview ? `30-second preview from ${song.previewFrom ?? 'Apple Music'}.` : 'There’s no preview for this one.'}`.trim();
+  $('tap').hidden = !song.preview;
   $('attach').hidden = false; $('yturl').value = '';
   $('find').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song.title} ${song.artist}`)}`;
-  if (song.preview) { $('audio').src = song.preview; $('audio').play().catch(() => { /* needs a tap */ }); }
+  if (song.preview) { $('audio').src = song.preview; $('audio').play().catch(() => { /* phones may want a tap: the button on the cover is showing */ }); }
 }
 
 /** Colours the page from the cover, keeping the text readable. */
@@ -206,7 +210,17 @@ function tint(src) {
   img.src = src;
 }
 
-$('form').onsubmit = (e) => { e.preventDefault(); submit($('q').value); };
+// Phones only let a player start later by itself if it was first started by a tap.
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
+function unlockSound() {
+  if (!$('audio').paused) return;
+  $('audio').src = SILENCE;
+  $('audio').play().catch(() => {});
+}
+$('tap').onclick = () => $('audio').play().catch(() => say('The preview didn’t load. Try again, or open the song in your music app.'));
+$('audio').onplay = () => { if ($('audio').src !== SILENCE) $('tap').hidden = true; };
+$('audio').onpause = () => { if (current?.preview && $('audio').src !== SILENCE) $('tap').hidden = false; };
+$('form').onsubmit = (e) => { e.preventDefault(); unlockSound(); submit($('q').value); };
 $('q').onpaste = () => setTimeout(() => { if (/spotify[:.]|youtu\.?be|music\.apple|deezer/.test($('q').value)) submit($('q').value); });
 $('attach').onsubmit = (e) => {
   e.preventDefault();
@@ -214,8 +228,8 @@ $('attach').onsubmit = (e) => {
   if (!v) return say('That isn’t a YouTube video link. On YouTube, use Share, then Copy link.');
   attach(current, v); add(current); play(current);
 };
-$('try').onclick = () => submit(DEMO);
-$('audio').onended = next;
+$('try').onclick = () => { unlockSound(); submit(DEMO); };
+$('audio').onended = () => { if ($('audio').src !== SILENCE) next(); };
 // Deezer's preview addresses expire, so a saved song may need a fresh one. Try once.
 $('audio').onerror = async () => {
   const song = current;

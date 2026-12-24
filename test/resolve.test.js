@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { parseLink, resolveSong, bestMatch, bestVideo, songInVideo, videoQuery, searchSongs } from '../docs/resolve.js';
 import { fake, covers, LINK, appleTrack, videos } from './fake.js';
 
@@ -20,7 +21,6 @@ test('explains links it cannot use', () => {
   assert.throws(() => parseLink(LINK.replace('track', 'playlist')), /a playlist/);
   assert.throws(() => parseLink('https://open.spotify.com.evil.test/track/x'), /isn’t a Spotify/);
   assert.throws(() => parseLink('https://open.spotify.com/track/short'), /cut off/);
-  assert.throws(() => parseLink('https://spotify.link/abc'), /shortened/);
   assert.throws(() => parseLink('https://youtube.com/playlist?list=1'), /single video/);
 });
 test('Spotify link: the cover picks the right artist', async () => {
@@ -29,6 +29,15 @@ test('Spotify link: the cover picks the right artist', async () => {
   assert.equal(s.art, `https://i.scdn.co/image/${'ab'.repeat(20)}`);
   const l = links(s);
   assert.equal(l.spotify.url, LINK); assert.equal(l.apple.url, appleTrack.trackViewUrl); assert.ok(l.deezer.exact); assert.ok(!l.tidal.exact);
+});
+test('short Spotify links work when Spotify names the song, and explain when not', async () => {
+  assert.equal((await run('https://spotify.link/abc')).id, `spotify:${id}`);
+  await assert.rejects(run('https://spotify.link/abc', {}, fake({ spotify: false })), /shortened/);
+});
+test('every file asks for the same version, so an update never mixes old and new', async () => {
+  const text = (await Promise.all(['index.html', 'app.js'].map((f) => readFile(new URL(`../docs/${f}`, import.meta.url), 'utf8')))).join('');
+  const v = [...text.matchAll(/(?:app|resolve|browser|style)\.(?:js|css)(\?v=\d+)?/g)].map((m) => m[1]);
+  assert.ok(v.length >= 4 && v[0] && new Set(v).size === 1, String(v));
 });
 test('asks when no cover matches, and uses the answer', async () => {
   const o = { compareCovers: async () => [] };

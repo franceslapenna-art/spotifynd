@@ -6,12 +6,12 @@
 <meta name="description" content="Paste a song link from Spotify or YouTube and open it in the music app you use.">
 <meta name="viewport" content="width=device-width">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://api.deezer.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; media-src https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://open.spotify.com https://itunes.apple.com https://www.youtube.com https://www.googleapis.com; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://api.deezer.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; media-src https: data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://open.spotify.com https://itunes.apple.com https://www.youtube.com https://www.googleapis.com; base-uri 'none'">
 <meta name="theme-color" content="#f6b73c">
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
@@ -31,6 +31,11 @@
     <p id="chosen" hidden>Songs open in <b id="appname"></b> <button id="change" type="button">Change</button></p>
   </section>
   <p id="msg" role="status" hidden></p>
+  <form id="who" class="field" hidden>
+    <label for="artistname" class="sr">Artist</label>
+    <input id="artistname" type="text" autocomplete="off" placeholder="Artist name">
+    <button>Find song</button>
+  </form>
   <ol id="results" hidden></ol>
   <section id="empty">
     <div>
@@ -42,7 +47,7 @@
   <section id="now" hidden>
     <div class="stage">
       <div id="video"><div id="yt"></div></div>
-      <div id="sleeve"><div class="disc"></div><img id="art" alt=""></div>
+      <div id="sleeve"><div class="disc"></div><img id="art" alt=""><button id="tap" type="button" aria-label="Play preview" hidden><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button></div>
       <audio id="audio" controls></audio>
     </div>
     <div class="info">
@@ -75,6 +80,6 @@
     </details>
   </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

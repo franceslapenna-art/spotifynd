@@ -10,7 +10,7 @@ const SPOTIFY_KINDS = {
 
 const VIDEO_ID = /^[\w-]{11}$/;
 
-/** Finds a song link in pasted text. Returns {service,id,url} or null. */
+/** Finds a song link in pasted text. Returns {service,id,url}, {short}, or null. */
 export function parseLink(text) {
   const s = String(text ?? '').trim();
   const uri = s.match(/spotify:(\w+):([A-Za-z0-9]{22})\b/);
@@ -25,7 +25,7 @@ export function parseLink(text) {
     throw new UserError('That Spotify link looks cut off. Copy it again from the song’s Share menu.');
   }
   if (u.hostname === 'spotify.link' || u.hostname === 'spotify.app.link') {
-    throw new UserError('That’s a shortened Spotify link. Open it, then copy the link from the page it opens. Or type the song’s name here.');
+    return { short: `https://${u.hostname}${u.pathname}` };
   }
   if (u.hostname === 'music.apple.com' || u.hostname === 'itunes.apple.com') {
     const id = u.searchParams.get('i') ?? u.pathname.match(/\/song\/(?:[^/]+\/)?(\d+)/)?.[1];
@@ -62,6 +62,14 @@ async function get(fetch, url, retry = true) {
   }
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).hostname}`);
   return r.json();
+}
+
+/** A page cannot follow Spotify's short links itself, but Spotify's link-preview service may name the song. */
+async function expand(fetch, short) {
+  const card = await get(fetch, `https://open.spotify.com/oembed?url=${encodeURIComponent(short)}`).catch(() => null);
+  const m = card?.iframe_url?.match(/\/embed\/(\w+)\/([A-Za-z0-9]{22})/);
+  if (!m) throw new UserError('That’s a shortened Spotify link, and Spotify won’t say which song it is. Open it, then copy the link from the page it opens. Or type the song’s name here.');
+  return spotify(m[1], m[2]);
 }
 
 const decode = (s) => s
@@ -168,7 +176,7 @@ const SAME_COVER = 16;
 async function identifyByCover(title, art, lists, compareCovers) {
   const same = lists.map((l) => l.filter((t) => norm(t.trackName) === norm(title)));
   const all = same.flat().filter((t) => t.thumb);
-  const covers = [...new Set(all.map((t) => t.thumb))].slice(0, 70);
+  const covers = [...new Set(all.map((t) => t.thumb))].slice(0, 250);
   const far = art && covers.length ? await compareCovers(art, covers) : [];
   const dist = new Map(covers.map((c, i) => [c, far[i] ?? Infinity]));
   const best = same.map((l) => l.filter((t) => dist.get(t.thumb) < SAME_COVER)
@@ -206,7 +214,8 @@ export const videoQuery = (title, channel) => {
  * Call again with one of those as `pick`.
  */
 export async function resolveSong(text, { fetch, compareCovers = async () => [], country = 'US', youtubeKey, pick } = {}) {
-  const link = parseLink(text);
+  let link = parseLink(text);
+  if (link?.short) link = await expand(fetch, link.short);
   if (!link) throw new UserError('Paste a Spotify or YouTube song link.');
   const settle = (p) => p.catch((e) => { console.warn(`[lookup] ${e.message}`); return null; });
   const enc = encodeURIComponent;
@@ -226,14 +235,14 @@ export async function resolveSong(text, { fetch, compareCovers = async () => [],
     else {
       const plain = plainTitle(card.title);
       const lists = await Promise.all([
-        settle(apple(`attribute=songTerm&limit=100&term=${enc(plain)}`)),
+        settle(apple(`limit=200&term=${enc(plain)}`)),
         settle(dz(plain, 100)),
       ]);
       const { best, same } = await identifyByCover(card.title, song.art, lists.map((l) => l ?? []), compareCovers);
       [found.apple, found.deezer] = best;
       song.artist = (best[0] ?? best[1])?.artistName;
       if (!song.artist) {
-        const names = [...new Map(same.map((t) => [norm(t.artistName), t])).values()].slice(0, 9);
+        const names = [...new Map(same.map((t) => [norm(t.artistName), t])).values()].slice(0, 24);
         if (names.length) return { title: song.title, choose: names.map((t) => ({ title: t.trackName, artist: t.artistName, art: t.art ?? null })) };
       }
     }

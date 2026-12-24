@@ -11,7 +11,7 @@ export function fake({ deezer = true, youtube = true, spotify = true, apple = tr
   const f = async (u) => {
     calls.push(String(u));
     const { hostname: h, pathname } = new URL(u);
-    if (h === 'open.spotify.com' && spotify) return Response.json({ title: 'Rock & Roll - Remastered 2011', thumbnail_url: `https://image-cdn-ak.spotifycdn.com/image/${'ab'.repeat(20)}` });
+    if (h === 'open.spotify.com' && spotify) return Response.json({ title: 'Rock & Roll - Remastered 2011', iframe_url: `https://open.spotify.com/embed/track/${LINK.split('/').pop()}?x`, thumbnail_url: `https://image-cdn-ak.spotifycdn.com/image/${'ab'.repeat(20)}` });
     if (h === 'www.youtube.com') return Response.json({ title: video, author_name: 'TheBandVEVO' });
     if (h === 'api.deezer.com' && deezer) return Response.json(pathname === '/search' ? { data: [dz] } : dz);
     if (h === 'www.googleapis.com' && youtube) return Response.json({ items: videos });
