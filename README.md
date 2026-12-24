@@ -44,7 +44,8 @@ Tests: `npm test`
 A planner for two people living between London and Chilliwack, BC. It is one page, `docs/overlap/index.html`,
 and appears at https://franceslapenna-art.github.io/spotifynd/overlap/ once it is on `main`.
 
-- **Sharing.** Without setup it saves in one browser. "Share it" walks one person through making a free
+- **Sharing.** "Send it" makes a link that carries a copy of the plan, so it needs no setup. Each device
+  then keeps its own copy. For automatic syncing, the same dialog walks one person through making a free
   Firebase Realtime Database, then gives a private link for the other. The link holds the database address
   and a random code; no names, code or address belong in this repository.
 - **Fares** come from Kiwi.com's open search service (`mcp.kiwi.com`), one request per day and direction.

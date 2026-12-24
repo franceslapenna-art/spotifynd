@@ -128,7 +128,7 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 <div class="clk" id="ca"><b>--:--</b><span></span></div>
 <div class="clk" id="cb"><b>--:--</b><span></span></div>
 <div id="count" aria-live="off"><div class="big">?</div><span>days until you meet</span></div>
-<div id="trip"><span id="tripline">No visit booked yet. Pick a date, even a pencilled one.</span><span class="row"><button id="sharebtn" hidden>Share it</button><button id="tripbtn">Set the day</button></span></div>
+<div id="trip"><span id="tripline">No visit booked yet. Pick a date, even a pencilled one.</span><span class="row"><button id="sharebtn" hidden>Send it</button><button id="tripbtn">Set the day</button></span></div>
 </div>
 
 <nav aria-label="Sections"><a href="#week">This week</a><a href="#calls">Calls</a><a href="#flights">Flights</a><a href="#dates">Dates apart</a><a href="#london">London</a><a href="#chilliwack">Chilliwack</a></nav>
@@ -199,8 +199,8 @@ function put(id,v){
  Q[id]=(Q[id]||Promise.resolve()).then(()=>{const r=db.doc('overlap/'+id);return v===null?r.delete():r.set(v)}).catch(e=>{
   S={...S};if(had===undefined)delete S[id];else S[id]=had;draw();say(e.code==='invalid_argument'?"You can look but not save. Ask the owner to make you an editor.":"That didn't save. Try again.")});
  return true}
-const boot=async()=>{let d=null;if(WEB){room=readRoom(location.hash)||ls('overlap-room');if(room&&HOST.test(room.host)){ls('overlap-room',room);d=webdb(room)}else room=null;$('sharebtn').hidden=false;$('sharebtn').textContent=room?'Invite link':'Share it'}else try{d=await window.claude.use('db')}catch{}
- if(!d){S=ls(LS)||{};ready=true;status('Saved in this browser only');draw(true);maybe();return}
+const boot=async()=>{let d=null;if(WEB){room=readRoom(location.hash)||ls('overlap-room');if(room&&HOST.test(room.host)){ls('overlap-room',room);d=webdb(room)}else room=null;takeIn();$('sharebtn').hidden=false;$('sharebtn').textContent='Send it'}else try{d=await window.claude.use('db')}catch{}
+ if(!d){S=ls(LS)||{};ready=true;status(WEB?'Saved on this device':'Saved in this browser only');draw(true);maybe();return}
  db=d;const slow=setTimeout(()=>{if(!ready)status("Can't reach saved data yet")},10000);
  d.collection('overlap').limit(1000).onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());S=n;if(!s.metadata.fromCache){ready=true;clearTimeout(slow);status('Shared')}else if(WEB)status('Connecting...');draw(true);maybe()},
  ()=>{clearTimeout(slow);status('Saved data unavailable. Reload to retry.')})};
@@ -212,6 +212,10 @@ const WEB=!window.claude?.use,HOST=/^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com
 RULES='{\n  "rules": {\n    "rooms": {\n      "$code": {\n        ".read": "$code.length >= 32",\n        ".write": "$code.length >= 32"\n      }\n    }\n  }\n}';
 function readRoom(h){const m=/#join=([a-z0-9.-]+)~([\w-]{32,64})$/.exec(h||'');return m&&HOST.test(m[1])?{host:m[1],code:m[2]}:null}
 let room=null;
+/* A link that carries a copy of the plan, so it works with no setup. Each new link is taken in once per device. */
+const KEEP=/^(trip|people|hours-[ab]|(tick|hide|idea|place)-[\w-]{1,40})$/,okv=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&(!k.startsWith('hours-')||Array.isArray(v.days)&&['wake','sleep','ws','we','lunch'].every(i=>/^\d\d:\d\d$/.test(v[i]))),
+planLink=()=>{const o={};for(const k in S)if(KEEP.test(k))o[k]=S[k];return location.origin+location.pathname+'#us='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+takeIn=()=>{const m=/#us=([\w-]+)$/.exec(location.hash);if(!m||room||ls('overlap-from')===m[1])return;try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),n={...ls(LS)};for(const k in o)if(KEEP.test(k)&&okv(k,o[k]))n[k]=o[k];ls(LS,n);ls('overlap-from',m[1])}catch{}};
 const roomUrl=(r,id)=>`https://${r.host}/rooms/${r.code}${id?'/'+id:''}.json`,invite=()=>location.origin+location.pathname+`#join=${room.host}~${room.code}`;
 /* Same shape as the claude.ai store, so the rest of the page needs no second path. Values are kept as JSON text. */
 function webdb(r){let have={};const pend={};let cb;const un=o=>{const x={};for(const k in o||{})try{const v=JSON.parse(o[k]);if(v&&typeof v==='object')x[k]=v}catch{}return x},
@@ -410,8 +414,9 @@ const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);say(m)}catch{
 function setup(){const D=$('sdlg'),B=$('sbody'),x='<button type="button" id="sx">Close</button>';
  if(room){B.innerHTML=`<h2 id="st">Your private link</h2><p>Send this to your partner. It opens the same countdown, lists and hours on their phone, with no account.</p><label for="s-l">Private link<input id="s-l" readonly></label><p class="sm mut">Anyone with this link can see and change everything here, so only send it to each other. To put it on a phone, open the link there and choose Add to Home Screen.</p><div class="row"><button class="go" id="sc">Copy link</button>${x}<button class="link" id="sd">Disconnect this device</button></div>`;
   $('s-l').value=invite();$('sc').onclick=()=>copy(invite(),'Private link copied');$('sd').onclick=()=>{ls('overlap-room',null);location.hash='';location.reload()}}
- else{B.innerHTML=`<h2 id="st">Share it</h2><p><b>Been sent a link?</b> Just open it. This part is for whoever sets it up, once, in about five minutes.</p><ol style="margin:0;padding-left:22px;display:grid;gap:10px"><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>, sign in with Google and create a project called overlap. You can turn Analytics off. Stay on the free Spark plan.</li><li>In the menu find <b>Realtime Database</b> (not Firestore). Press Create Database, pick Belgium, and choose locked mode.</li><li>Open its <b>Rules</b> tab, replace everything with the rules below, and press Publish.<br><button type="button" id="sr" style="margin-top:6px">Copy the rules</button></li><li>Open the <b>Data</b> tab, copy the address that starts with https, and paste it here.</li></ol>
-  <form id="sf" style="display:grid;gap:14px"><label for="s-u">Database address<input id="s-u" inputmode="url" autocomplete="off" placeholder="https://overlap-....firebasedatabase.app" required></label><div class="grid4" style="margin:0"><label for="s-a">Name in London<input id="s-a" maxlength="30"></label><label for="s-b">Name in Chilliwack<input id="s-b" maxlength="30"></label></div><p id="se" role="alert" style="color:#c81606;font-weight:600" hidden></p><div class="row"><button class="go">Connect</button>${x}</div></form>`;
+ else{B.innerHTML=`<h2 id="st">Send it</h2><p>One link with your names, date, hours, places and ideas already in it. They tap it and it works.</p><div class="row"><button type="button" class="go" id="sp">${navigator.share?'Send the link':'Copy the link'}</button>${x}</div><p class="sm mut">You each keep your own copy. When you change something, send a fresh link.</p><details><summary>Optional: keep both phones in sync by themselves</summary><p class="sm" style="margin-bottom:10px">Needs a free Google database, set up once by one of you.</p><ol style="margin:0;padding-left:22px;display:grid;gap:10px"><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>, sign in with Google and create a project called overlap. You can turn Analytics off. Stay on the free Spark plan.</li><li>In the menu find <b>Realtime Database</b> (not Firestore). Press Create Database, pick Belgium, and choose locked mode.</li><li>Open its <b>Rules</b> tab, replace everything with the rules below, and press Publish.<br><button type="button" id="sr" style="margin-top:6px">Copy the rules</button></li><li>Open the <b>Data</b> tab, copy the address that starts with https, and paste it here.</li></ol>
+  <form id="sf" style="display:grid;gap:14px"><label for="s-u">Database address<input id="s-u" inputmode="url" autocomplete="off" placeholder="https://overlap-....firebasedatabase.app" required></label><div class="grid4" style="margin:0"><label for="s-a">Name in London<input id="s-a" maxlength="30"></label><label for="s-b">Name in Chilliwack<input id="s-b" maxlength="30"></label></div><p id="se" role="alert" style="color:#c81606;font-weight:600" hidden></p><div class="row"><button class="go">Connect</button></div></form></details>`;
+  $('sp').onclick=async()=>{const u=planLink();if(navigator.share)try{return await navigator.share({title:'Overlap',url:u})}catch(e){if(e.name==='AbortError')return}copy(u,'Link copied. Paste it to them.')};
   $('s-a').value=S.people?.a||'';$('s-b').value=S.people?.b||'';$('sr').onclick=()=>copy(RULES,'Rules copied');
   $('sf').onsubmit=async e=>{e.preventDefault();const er=m=>{$('se').textContent=m;$('se').hidden=false};let h='';try{h=new URL($('s-u').value.trim()).hostname}catch{}
    if(!HOST.test(h))return er('That is not a Realtime Database address. It ends in firebasedatabase.app or firebaseio.com.');
@@ -425,7 +430,7 @@ function setup(){const D=$('sdlg'),B=$('sbody'),x='<button type="button" id="sx"
 $('sharebtn').onclick=setup;
 if(WEB){/* keep the private code in the address, so bookmarks and home-screen icons still open the right place */
  document.querySelector('nav').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView()}};
- addEventListener('hashchange',()=>{const n=readRoom(location.hash);if(n&&n.code!==room?.code)location.reload()});}
+ addEventListener('hashchange',()=>{const n=readRoom(location.hash);if(n&&n.code!==room?.code||location.hash.startsWith('#us='))location.reload()});}
 draw(true);pick();boot().then(()=>{try{if(room&&sessionStorage.getItem('overlap-new')){sessionStorage.removeItem('overlap-new');setup()}}catch{}});setInterval(()=>{hero();calls()},30000);
 }
 </script>
