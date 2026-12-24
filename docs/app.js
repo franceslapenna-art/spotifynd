@@ -10,6 +10,7 @@ try { songs = JSON.parse(localStorage.getItem('songs') ?? '[]'); } catch { /* st
 const save = () => { try { localStorage.setItem('songs', JSON.stringify(songs)); } catch { /* storage off */ } };
 const say = (text) => { $('msg').textContent = text ?? ''; $('msg').hidden = !text; };
 
+let myApp = '';
 const read = (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage off */ } };
 const find = (text, pick) => resolveSong(text, { fetch: webFetch, compareCovers, country, youtubeKey: read('ytkey') || undefined, pick });
@@ -106,9 +107,22 @@ function play(song) {
   scrollTo({ top: 0 });
 }
 
+/** Each visitor's own choice, kept in their browser. Folds away once made. */
+function drawPicker(open = !myApp) {
+  $('picker').hidden = !open; $('chosen').hidden = open;
+  $('appname').textContent = PLATFORMS.find(([id]) => id === myApp)?.[1] ?? '';
+  $('apps').replaceChildren(...PLATFORMS.map(([id, name]) => {
+    const b = el('button', { type: 'button', textContent: name, onclick: () => {
+      myApp = id; write('myapp', id); drawPicker(); $('change').focus();
+      if (current) drawLinks();
+    } });
+    b.setAttribute('aria-pressed', id === myApp);
+    return b;
+  }));
+}
+
 function drawLinks() {
-  const mine = $('myapp').value;
-  $('open').hidden = !mine;
+  const mine = myApp;
   const l = current?.links.find((x) => x.id === mine);
   if (l) { $('open').href = l.url; $('open').textContent = `${l.exact ? 'Open' : 'Find it'} in ${l.name}`; }
   $('open').hidden = !l;
@@ -212,9 +226,9 @@ $('audio').onerror = async () => {
   Object.assign(song, { preview: fresh.preview, previewFrom: fresh.previewFrom }); save();
   $('audio').src = song.preview;
 };
-$('myapp').append(...PLATFORMS.map(([id, name]) => el('option', { value: id, textContent: name })));
-$('myapp').value = read('myapp');
-$('myapp').onchange = () => { write('myapp', $('myapp').value); if (current) drawLinks(); };
+myApp = PLATFORMS.some(([id]) => id === read('myapp')) ? read('myapp') : '';
+$('change').onclick = () => { drawPicker(true); $('apps').querySelector('[aria-pressed=true]').focus(); };
+drawPicker();
 $('ytkey').value = read('ytkey');
 $('ytkey').onchange = () => write('ytkey', $('ytkey').value.trim());
 $('art').onerror = () => { $('art').hidden = true; };

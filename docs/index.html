@@ -23,6 +23,13 @@
   </form>
 </header>
 <main>
+  <section id="mine">
+    <div id="picker" role="group" aria-labelledby="ask">
+      <p id="ask">Which music app do you use?</p>
+      <div id="apps"></div>
+    </div>
+    <p id="chosen" hidden>Songs open in <b id="appname"></b> <button id="change" type="button">Change</button></p>
+  </section>
   <p id="msg" role="status" hidden></p>
   <ol id="results" hidden></ol>
   <section id="empty">
@@ -60,8 +67,6 @@
     <ol id="queue"></ol>
   </section>
   <section id="settings">
-    <label for="myapp">My music app</label>
-    <select id="myapp"><option value="">Not set</option></select>
     <details>
       <summary>Find full songs automatically</summary>
       <p>Add a free YouTube Data API key and the app finds each song’s video itself. The key is kept only in this browser. <a href="https://github.com/franceslapenna-art/spotifynd#full-songs-found-for-you" target="_blank" rel="noopener">How to get one</a></p>
