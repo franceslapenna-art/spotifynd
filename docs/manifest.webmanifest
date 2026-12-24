@@ -1,6 +1,6 @@
 {
   "name": "Passalong", "short_name": "Passalong", "start_url": "./", "display": "standalone",
-  "background_color": "#f6b73c", "theme_color": "#f6b73c",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "background_color": "#1d1320", "theme_color": "#1d1320",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }],
   "share_target": { "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } }
 }

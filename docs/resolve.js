@@ -317,3 +317,11 @@ export async function searchSongs(q, { fetch, country = 'US' } = {}) {
     throw new UserError('Song search isn’t answering right now. Try again in a minute.');
   }
 }
+
+/** Today's chart, for the home page. */
+export async function popularSongs({ fetch }) {
+  const r = await deezer(fetch, 'chart/0/tracks?limit=12');
+  return r.data.map(fromDeezer).filter((t) => t.art).map((t) => ({
+    title: t.trackName, artist: t.artistName, art: t.art, link: `https://www.deezer.com/track/${t.id}`,
+  }));
+}

@@ -1,8 +1,7 @@
-import { resolveSong, searchSongs, PLATFORMS, UserError } from './resolve.js?v=3';
-import { webFetch, compareCovers } from './browser.js?v=3';
+import { resolveSong, searchSongs, popularSongs, PLATFORMS, UserError } from './resolve.js?v=4';
+import { webFetch, compareCovers } from './browser.js?v=4';
 
 const $ = (id) => document.getElementById(id);
-const DEMO = 'https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8';
 const country = (navigator.language.match(/-([A-Z]{2})\b/) ?? [])[1] ?? 'US';
 let songs = [], current = null, player = null, api = null, turn = 0;
 
@@ -46,7 +45,7 @@ async function submit(text, video, pick) {
       showResults(found, (s) => submit(s.link));
     }
   } catch (e) { if (mine === turn) { console.warn(e); say(e instanceof UserError ? e.message : 'Something went wrong. Check your connection and try again.'); } }
-  finally { if (mine === turn) { $('go').disabled = false; $('go').textContent = 'Play'; } }
+  finally { if (mine === turn) { $('go').disabled = false; label(); } }
 }
 
 function showResults(list, onPick) {
@@ -94,7 +93,8 @@ function drawShelf() {
 function play(song) {
   current = song;
   say();
-  $('results').hidden = true; $('who').hidden = true; $('empty').hidden = true; $('now').hidden = false;
+  $('results').hidden = true; $('who').hidden = true; $('popular').hidden = true; $('now').hidden = false;
+  document.body.classList.remove('home');
   $('title').textContent = song.title;
   $('artist').textContent = [song.artist, song.album].filter(Boolean).join(', ');
   $('art').hidden = !song.art;
@@ -112,7 +112,7 @@ function play(song) {
 
 /** Each visitor's own choice, kept in their browser. Folds away once made. */
 function drawPicker(open = !myApp) {
-  $('picker').hidden = !open; $('chosen').hidden = open;
+  $('picker').hidden = !open; $('change').hidden = !myApp;
   $('appname').textContent = PLATFORMS.find(([id]) => id === myApp)?.[1] ?? '';
   $('apps').replaceChildren(...PLATFORMS.map(([id, name]) => {
     const b = el('button', { type: 'button', textContent: name, onclick: () => {
@@ -185,10 +185,10 @@ function tint(src) {
     s.setProperty('--bg', `rgb(${r} ${g} ${b})`);
     s.setProperty('--ink', L > 0.2 ? '#1d1320' : '#ffffff');
   };
-  if (!src) return set(246, 183, 60);
+  if (!src) return set(29, 19, 32);
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.onerror = () => { if (current?.art === src) set(246, 183, 60); };
+  img.onerror = () => { if (current?.art === src) set(29, 19, 32); };
   img.onload = () => {
     if (current?.art !== src) return;
     try {
@@ -205,7 +205,7 @@ function tint(src) {
       }
       const [, r, g, b, n] = [...bins.values()].sort((p, q) => q[0] - p[0])[0];
       set(Math.round(r / n), Math.round(g / n), Math.round(b / n));
-    } catch { set(246, 183, 60); }
+    } catch { set(29, 19, 32); }
   };
   img.src = src;
 }
@@ -220,7 +220,26 @@ function unlockSound() {
 $('tap').onclick = () => $('audio').play().catch(() => say('The preview didn’t load. Try again, or open the song in your music app.'));
 $('audio').onplay = () => { if ($('audio').src !== SILENCE) $('tap').hidden = true; };
 $('audio').onpause = () => { if (current?.preview && $('audio').src !== SILENCE) $('tap').hidden = false; };
-$('form').onsubmit = (e) => { e.preventDefault(); unlockSound(); submit($('q').value); };
+// An empty box offers to paste, a filled one to play.
+const label = () => { $('go').textContent = $('q').value.trim() || !navigator.clipboard?.readText ? 'Play' : 'Paste'; };
+$('q').oninput = label;
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  if ($('q').value.trim()) { unlockSound(); return submit($('q').value); }
+  if (!navigator.clipboard?.readText) return $('q').focus();
+  try {
+    const copied = navigator.clipboard.readText(); // must start inside the tap
+    unlockSound();
+    const text = (await copied).trim().slice(0, 500);
+    if (!text) return say('Nothing is copied yet. Copy a song link first, then tap Paste.');
+    $('q').value = text;
+    submit(text);
+  } catch {
+    say('Press and hold in the box, then choose Paste.');
+    $('q').focus();
+  }
+};
+label();
 $('q').onpaste = () => setTimeout(() => { if (/spotify[:.]|youtu\.?be|music\.apple|deezer/.test($('q').value)) submit($('q').value); });
 $('attach').onsubmit = (e) => {
   e.preventDefault();
@@ -228,7 +247,6 @@ $('attach').onsubmit = (e) => {
   if (!v) return say('That isn’t a YouTube video link. On YouTube, use Share, then Copy link.');
   attach(current, v); add(current); play(current);
 };
-$('try').onclick = () => { unlockSound(); submit(DEMO); };
 $('audio').onended = () => { if ($('audio').src !== SILENCE) next(); };
 // Deezer's preview addresses expire, so a saved song may need a fresh one. Try once.
 $('audio').onerror = async () => {
@@ -241,7 +259,7 @@ $('audio').onerror = async () => {
   $('audio').src = song.preview;
 };
 myApp = PLATFORMS.some(([id]) => id === read('myapp')) ? read('myapp') : '';
-$('change').onclick = () => { drawPicker(true); $('apps').querySelector('[aria-pressed=true]').focus(); };
+$('change').onclick = () => { drawPicker($('picker').hidden); $('apps').querySelector('[aria-pressed=true]').focus(); };
 drawPicker();
 $('ytkey').value = read('ytkey');
 $('ytkey').onchange = () => write('ytkey', $('ytkey').value.trim());
@@ -258,3 +276,11 @@ const p = new URLSearchParams(location.search);
 const shared = [p.get('url'), p.get('text'), p.get('title')].find((v) => v && /spotify|youtu|music\.apple|deezer/.test(v));
 const sharedVideo = /^[\w-]{11}$/.test(p.get('v') ?? '') ? p.get('v') : undefined;
 if (shared) submit(shared, sharedVideo);
+else {
+  popularSongs({ fetch: webFetch }).then((list) => {
+    if (!list.length || current) return;
+    $('chart').replaceChildren(...list.map((s) => el('li', {}, el('button', { type: 'button', onclick: () => { unlockSound(); submit(s.link); } },
+      el('img', { src: s.art, alt: '' }), el('b', { textContent: s.title }), el('small', { textContent: s.artist })))));
+    $('popular').hidden = false;
+  }).catch((e) => console.warn(e));
+}
