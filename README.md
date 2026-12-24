@@ -1,50 +1,40 @@
 # spotifynd
 
-Home of **Passalong**, a small web app.
+Home of **Passalong**: paste a song link from Spotify or YouTube (or Apple Music or Deezer), play it,
+and open it in the music app you use.
 
-Paste a Spotify song link and listen without Spotify.
+## Put it online, free, with GitHub Pages
 
-## Run it
+1. Open this repository's **Settings**, then **Pages**.
+2. Under **Source**, choose **Deploy from a branch**.
+3. Choose the branch **main** and the folder **/docs**, then **Save**.
 
-Install [Node.js](https://nodejs.org) 20.12 or newer, then in this folder:
+A minute or two later it is at https://franceslapenna-art.github.io/spotifynd/
 
-    node server.js
+## Full songs found for you
 
-Open http://localhost:3000. There is nothing else to install.
-
-## Get full songs automatically (free YouTube key)
-
-Without a key the app plays a 30-second preview, and you can paste a YouTube link to get the
-full song. With a key it finds the YouTube video itself.
+YouTube links play the full song. For other links the app plays a 30-second preview, and you can paste
+a YouTube link to get the full song. With a free key it finds the video itself:
 
 1. Go to https://console.cloud.google.com and create a project.
 2. Open "APIs & Services", then "Library", search for "YouTube Data API v3" and press Enable.
 3. Open "Credentials", then "Create credentials", then "API key". Restrict it to that one API.
-4. In this folder, make a file named `.env` containing:
+4. In the app, open "Find full songs automatically" and paste the key.
 
-       YOUTUBE_API_KEY=your-key-here
+The key stays in that browser. Never put it in this repository. YouTube limits how many searches a
+free key can make each day; after that the app goes back to previews.
 
-5. Start the app again.
+## Run it on a computer
 
-YouTube limits how many searches a free key can make each day. The app remembers answers for a day,
-and falls back to previews when the limit is reached. Keep `.env` private.
+Install [Node.js](https://nodejs.org) 20.12 or newer, run `node server.js` in this folder and open
+http://localhost:3000.
 
-## How it finds a song
+## How it works
 
-It reads the song's name from its public Spotify page, then looks for the same title, artist and
-length on Apple Music and Deezer, and on YouTube if there is a key. Other services get a search link.
-Full songs play in YouTube's own player. No audio is downloaded or copied.
-
-It handles single songs, not albums or playlists.
-
-## Put it online
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/franceslapenna-art/spotifynd)
-
-Tap the button, sign in with GitHub and confirm; `render.yaml` fills in the rest. For full songs found
-automatically, add `YOUTUBE_API_KEY` under Environment in Render afterwards.
-
-Any other host that runs Node works too: start command `node server.js`, no build step.
-Once it is online, links from "Copy a link anyone can play" work for friends.
+The app is the `docs` folder and runs entirely in the browser. Spotify gives a web page only a song's
+title and cover, so the app finds the artist by comparing that cover with the ones on Apple Music and
+Deezer, and asks if none match. For YouTube it reads the video's title and channel. It links straight
+to the song on Apple Music and Deezer, and to a search on the others. Full songs play in YouTube's own
+player; no audio is downloaded or copied. It handles single songs, not albums or playlists.
 
 Tests: `npm test`

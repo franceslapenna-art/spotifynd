@@ -10,7 +10,7 @@ a{color:inherit}
 .brand{font-weight:700;font-size:24px;text-decoration:none}
 #form{flex:1 1 340px}
 #attach{margin:0 0 20px}#attach p{margin:0 0 10px}
-.field{display:flex;background:#fff;border-radius:14px;padding:5px}
+.field{box-shadow:0 0 0 1px color-mix(in srgb,#1d1320 35%,transparent);display:flex;background:#fff;border-radius:14px;padding:5px}
 .field:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 input{flex:1;border:0;background:none;color:#1d1320;font:inherit;padding:0 14px;outline:0}
 input::placeholder{color:#6b5f6e}
@@ -50,6 +50,13 @@ audio{width:100%;margin-top:18px}
 .song img,.song i{flex:none;width:56px;height:56px;border-radius:5px;background:var(--red);object-fit:cover}
 .song b,.song small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .song small{font-size:15px}
+#open{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;background:#1d1320;color:#fff;font-weight:700;font-size:19px;text-decoration:none;margin-bottom:18px;box-shadow:0 0 0 1px #ffffff40}
+#settings{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:18px 40px;border-top:1px solid color-mix(in srgb,var(--ink) 28%,transparent)}
+#settings label{font-weight:700}
+select,#ytkey{box-shadow:0 0 0 1px color-mix(in srgb,#1d1320 35%,transparent);font:inherit;min-height:46px;border:0;border-radius:10px;padding:0 14px;background:#fff;color:#1d1320}
+select{flex:0 1 200px}
+details{flex:1 1 320px}summary{cursor:pointer;min-height:44px;line-height:44px}details p{margin:0 0 10px;max-width:60ch}#ytkey{width:min(100%,360px)}
+:is(select,#ytkey,summary):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media(max-width:760px){
   #empty,#now{grid-template-columns:minmax(0,1fr)}
   #empty::after{width:130vw;margin:32px 0 0 8vw}

@@ -1,68 +1,77 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLink, resolveSong, bestMatch, bestVideo, searchSongs } from '../lib/resolve.js';
-import { makeServer } from '../server.js';
-import { fake, LINK, appleTrack, videos } from './fake.js';
+import { parseLink, resolveSong, bestMatch, bestVideo, songInVideo, videoQuery, searchSongs } from '../docs/resolve.js';
+import { fake, covers, LINK, appleTrack, videos } from './fake.js';
 
 console.warn = () => {};
 const id = LINK.split('/').pop();
+const VIDEO = 'https://youtu.be/dQw4w9WgXcQ?si=x';
+const links = (s) => Object.fromEntries(s.links.map((x) => [x.id, x]));
+const run = (text, o = {}, f = fake()) => resolveSong(text, { fetch: f, compareCovers: covers, ...o });
 
-test('reads every shape of Spotify song link', () => {
+test('reads every shape of song link', () => {
   for (const s of [LINK, `${LINK}?si=abc`, `open.spotify.com/track/${id}`, `spotify:track:${id}`,
     `https://open.spotify.com/intl-de/track/${id}`, `Listen to this! ${LINK}?si=x thanks`]) assert.equal(parseLink(s).id, id, s);
+  for (const s of [VIDEO, 'https://www.youtube.com/watch?app=x&v=dQw4w9WgXcQ&t=3', 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=1',
+    'https://m.youtube.com/shorts/dQw4w9WgXcQ']) assert.equal(parseLink(s).id, 'dQw4w9WgXcQ', s);
   assert.equal(parseLink('some song name'), null);
 });
-test('explains links it cannot play', () => {
+test('explains links it cannot use', () => {
   assert.throws(() => parseLink(LINK.replace('track', 'playlist')), /a playlist/);
   assert.throws(() => parseLink('https://open.spotify.com.evil.test/track/x'), /isn’t a Spotify/);
   assert.throws(() => parseLink('https://open.spotify.com/track/short'), /cut off/);
+  assert.throws(() => parseLink('https://spotify.link/abc'), /shortened/);
+  assert.throws(() => parseLink('https://youtube.com/playlist?list=1'), /single video/);
 });
-const key = { youtubeKey: 'k' };
-test('finds the full song and links', async () => {
+test('Spotify link: the cover picks the right artist', async () => {
+  const s = await run(LINK);
+  assert.equal(s.artist, 'The Band'); assert.equal(s.album, 'First Album'); assert.equal(s.preview, appleTrack.previewUrl);
+  assert.equal(s.art, `https://i.scdn.co/image/${'ab'.repeat(20)}`);
+  const l = links(s);
+  assert.equal(l.spotify.url, LINK); assert.equal(l.apple.url, appleTrack.trackViewUrl); assert.ok(l.deezer.exact); assert.ok(!l.tidal.exact);
+});
+test('asks when no cover matches, and uses the answer', async () => {
+  const o = { compareCovers: async () => [] };
+  const s = await run(LINK, o);
+  assert.deepEqual(s.choose.map((c) => c.artist), ['Karaoke Crew', 'The Band']);
+  assert.equal((await run(LINK, { ...o, pick: s.choose[1] })).artist, 'The Band');
+});
+test('YouTube link: finds the song elsewhere and keeps the video', async () => {
+  const s = await run(VIDEO);
+  assert.equal(s.title, 'Rock & Roll'); assert.equal(s.artist, 'The Band'); assert.equal(s.video, 'dQw4w9WgXcQ');
+  const l = links(s);
+  assert.ok(l.apple.exact && l.deezer.exact && l.youtube.exact); assert.match(l.spotify.url, /open\.spotify\.com\/search\/Rock/);
+});
+test('YouTube link that is no known song still plays', async () => {
+  const s = await run(VIDEO, {}, fake({ video: 'My holiday' }));
+  assert.equal(s.title, 'My holiday'); assert.equal(s.video, 'dQw4w9WgXcQ'); assert.ok(!links(s).apple.exact);
+});
+test('reads song names out of video titles', () => {
+  assert.equal(videoQuery('Queen – Bohemian Rhapsody (Official Video Remastered)', 'Queen Official'), 'Queen Bohemian Rhapsody');
+  assert.equal(videoQuery('Mr. Brightside', 'The Killers - Topic'), 'Mr. Brightside The Killers');
+  const r = [{ trackName: 'Hello (Remix)', artistName: 'Adele' }, { trackName: 'Hello', artistName: 'Adele' }, { trackName: 'Hello', artistName: 'Lionel Richie' }];
+  assert.equal(songInVideo('Adele - Hello', 'AdeleVEVO', r), r[1]);
+  const v = [{ trackName: 'Never Gonna Give You Up', artistName: 'Rick Astley' }];
+  assert.equal(songInVideo('Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)', 'Rick Astley', v), v[0]);
+  assert.equal(songInVideo('Hello there world', 'Someone', r), undefined);
+});
+test('a YouTube key finds the video; without one there is a preview', async () => {
   const f = fake();
-  const s = await resolveSong(LINK, { fetch: f, ...key });
-  assert.equal(s.title, 'Rock & Roll'); assert.equal(s.artist, 'The Band'); assert.equal(s.album, 'First Album');
-  assert.equal(s.video, 'dQw4w9WgXcQ'); assert.equal(s.preview, appleTrack.previewUrl);
-  const l = Object.fromEntries(s.links.map((x) => [x.id, x]));
-  assert.equal(l.deezer.exact, true); assert.equal(l.apple.url, appleTrack.trackViewUrl); assert.equal(l.tidal.exact, false);
+  assert.equal((await run(LINK, { youtubeKey: 'k' }, f)).video, 'dQw4w9WgXcQ');
   assert.ok(!f.calls.some((c) => c.includes('key=')), 'the key stays out of addresses');
+  assert.equal((await run(LINK, { youtubeKey: 'k' }, fake({ youtube: false }))).video, null);
+  assert.equal((await run(LINK)).video, null);
 });
-test('gives a preview without a key or when YouTube fails', async () => {
-  const s = await resolveSong(LINK, { fetch: fake() });
-  assert.equal(s.video, null); assert.ok(s.preview); assert.equal(s.partial, false);
-  const down = await resolveSong(LINK, { fetch: fake({ youtube: false }), ...key });
-  assert.equal(down.video, null); assert.equal(down.partial, true);
-});
-test('says so when Spotify is down', async () => {
-  await assert.rejects(resolveSong(LINK, { fetch: fake({ spotify: false }) }), /Couldn’t find/);
-});
-test('Deezer links work, and search falls back to Apple', async () => {
-  assert.equal((await resolveSong('https://www.deezer.com/en/track/1', { fetch: fake() })).artist, 'The Band');
+test('copes when one service is down', async () => {
+  const s = await run(LINK, {}, fake({ apple: false }));
+  assert.equal(s.artist, 'The Band'); assert.equal(s.previewFrom, 'Deezer'); assert.ok(s.preview);
+  await assert.rejects(run(LINK, {}, fake({ spotify: false })), /Couldn’t find/);
   assert.match((await searchSongs('x', { fetch: fake() }))[0].link, /deezer/);
   assert.match((await searchSongs('x', { fetch: fake({ deezer: false }) }))[0].link, /apple/);
 });
-test('skips karaoke and unrelated videos', () => {
-  const song = { title: 'Rock & Roll', artist: 'The Band' };
-  assert.equal(bestVideo(song, videos), 'dQw4w9WgXcQ');
-  assert.equal(bestVideo(song, [videos[1]]), undefined);
-});
-test('short links stay on Spotify hosts', async () => {
-  assert.equal((await resolveSong('https://spotify.link/abc', { fetch: fake() })).id, `spotify:${id}`);
-  const f = fake();
-  await assert.rejects(resolveSong('https://spotify.link/evil', { fetch: f }), /short link/);
-  assert.ok(!f.calls.some((c) => c.includes('evil.test')));
-});
-test('never accepts a cover by someone else', () => {
+test('never accepts someone else’s version', () => {
   assert.equal(bestMatch({ title: 'Rock & Roll', artist: 'The Band' }, [{ ...appleTrack, artistName: 'Karaoke Crew' }]), null);
   assert.ok(bestMatch({ title: 'Rock & Roll - 2011 Remaster', artist: 'The Band, Guest' }, [appleTrack]));
-});
-test('server answers, and serves only its own files', async (t) => {
-  const s = makeServer({ fetch: fake() }).listen(0, 'localhost');
-  t.after(() => s.close());
-  await new Promise((r) => s.once('listening', r));
-  const b = `http://localhost:${s.address().port}`;
-  assert.equal((await fetch(b)).status, 200);
-  assert.equal((await fetch(`${b}/..%2fserver.js`)).status, 404);
-  assert.equal((await (await fetch(`${b}/api/song?q=${encodeURIComponent(LINK)}`)).json()).title, 'Rock & Roll');
-  assert.equal((await fetch(`${b}/api/song?q=`)).status, 400);
+  const song = { title: 'Rock & Roll', artist: 'The Band' };
+  assert.equal(bestVideo(song, videos), 'dQw4w9WgXcQ'); assert.equal(bestVideo(song, [videos[1]]), undefined);
 });

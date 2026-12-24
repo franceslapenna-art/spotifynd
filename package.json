@@ -1,7 +1,7 @@
 {
   "name": "passalong",
   "version": "1.0.0",
-  "description": "Paste a Spotify song link and listen without Spotify.",
+  "description": "Open any song link in the music app you use.",
   "type": "module",
   "private": true,
   "engines": { "node": ">=20.12" },

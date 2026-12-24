@@ -1,3 +1,6 @@
+import { resolveSong, searchSongs, PLATFORMS, UserError } from './resolve.js';
+import { webFetch, compareCovers } from './browser.js';
+
 const $ = (id) => document.getElementById(id);
 const DEMO = 'https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8';
 const country = (navigator.language.match(/-([A-Z]{2})\b/) ?? [])[1] ?? 'US';
@@ -7,18 +10,13 @@ try { songs = JSON.parse(localStorage.getItem('songs') ?? '[]'); } catch { /* st
 const save = () => { try { localStorage.setItem('songs', JSON.stringify(songs)); } catch { /* storage off */ } };
 const say = (text) => { $('msg').textContent = text ?? ''; $('msg').hidden = !text; };
 
-async function call(path, q) {
-  let r;
-  try { r = await fetch(`/api/${path}?country=${country}&q=${encodeURIComponent(q)}`); }
-  catch { throw new Error('Can’t reach the app. Check your connection.'); }
-  const body = await r.json();
-  if (!r.ok) throw new Error(body.error);
-  return body;
-}
+const read = (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage off */ } };
+const find = (text, pick) => resolveSong(text, { fetch: webFetch, compareCovers, country, youtubeKey: read('ytkey') || undefined, pick });
 
 const videoId = (text) => text.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/)?.[1];
 
-async function submit(text, video) {
+async function submit(text, video, pick) {
   text = text.trim();
   if (!text) return $('q').focus();
   const mine = ++turn;
@@ -26,22 +24,30 @@ async function submit(text, video) {
   $('go').disabled = true; $('go').textContent = 'Finding…';
   try {
     if (/spotify:|https?:\/\/|\.(com|link)\//i.test(text)) {
-      const song = await call('song', text);
+      const song = await find(text, pick);
       if (mine !== turn) return;
+      if (song.choose) {
+        say(`Several artists have a song called “${song.title}”. Which one is it?`);
+        return showResults(song.choose, (c) => submit(text, video, c));
+      }
       $('q').value = '';
       // A YouTube link someone added by hand stays with the song.
       const byHand = video ?? songs.find((s) => s.id === song.id && s.byHand)?.video;
       if (byHand) attach(song, byHand);
       add(song); play(song);
     } else {
-      const found = await call('search', text);
+      const found = await searchSongs(text, { fetch: webFetch, country });
       if (mine !== turn) return;
       if (!found.length) return say(`No songs found for “${text}”. Try adding the artist.`);
-      $('results').replaceChildren(...found.map((s) => row(s, () => submit(s.link))));
-      $('results').hidden = false;
+      showResults(found, (s) => submit(s.link));
     }
-  } catch (e) { if (mine === turn) say(e.message); }
+  } catch (e) { if (mine === turn) { console.warn(e); say(e instanceof UserError ? e.message : 'Something went wrong. Check your connection and try again.'); } }
   finally { if (mine === turn) { $('go').disabled = false; $('go').textContent = 'Play'; } }
+}
+
+function showResults(list, onPick) {
+  $('results').replaceChildren(...list.map((s) => row(s, () => onPick(s))));
+  $('results').hidden = false;
 }
 
 function attach(song, video) {
@@ -89,16 +95,25 @@ function play(song) {
   $('artist').textContent = [song.artist, song.album].filter(Boolean).join(', ');
   $('art').hidden = !song.art;
   if (song.art) $('art').src = song.art;
-  $('links').replaceChildren(...song.links.map((l) => el('li', {},
-    el('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.name, el('span', { textContent: l.exact ? 'Open song' : 'Search' })))));
+  drawLinks();
   $('share').textContent = 'Copy a link anyone can play';
   document.title = `${song.title} · Passalong`;
-  history.replaceState(null, '', `/?url=${encodeURIComponent(song.source)}${song.byHand ? `&v=${song.video}` : ''}`);
+  history.replaceState(null, '', `?url=${encodeURIComponent(song.source)}${song.byHand ? `&v=${song.video}` : ''}`);
   tint(song.art);
   drawShelf();
   $('audio').pause();
   if (song.video) playVideo(song); else playPreview(song, '');
   scrollTo({ top: 0 });
+}
+
+function drawLinks() {
+  const mine = $('myapp').value;
+  $('open').hidden = !mine;
+  const l = current?.links.find((x) => x.id === mine);
+  if (l) { $('open').href = l.url; $('open').textContent = `${l.exact ? 'Open' : 'Find it'} in ${l.name}`; }
+  $('open').hidden = !l;
+  $('links').replaceChildren(...(current?.links ?? []).filter((x) => x.id !== mine).map((x) => el('li', {},
+    el('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.name, el('span', { textContent: x.exact ? 'Open song' : 'Search' })))));
 }
 
 function next() {
@@ -137,7 +152,7 @@ function playPreview(song, why) {
   player?.destroy(); player = null;
   $('video').hidden = true; $('sleeve').hidden = false;
   $('audio').hidden = !song.preview;
-  $('how').textContent = `${why} ${song.preview ? 'Playing a 30-second preview from Apple Music.' : 'There’s no preview for this one.'}`.trim();
+  $('how').textContent = `${why} ${song.preview ? `Playing a 30-second preview from ${song.previewFrom ?? 'Apple Music'}.` : 'There’s no preview for this one.'}`.trim();
   $('attach').hidden = false; $('yturl').value = '';
   $('find').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song.title} ${song.artist}`)}`;
   if (song.preview) { $('audio').src = song.preview; $('audio').play().catch(() => { /* needs a tap */ }); }
@@ -178,7 +193,7 @@ function tint(src) {
 }
 
 $('form').onsubmit = (e) => { e.preventDefault(); submit($('q').value); };
-$('q').onpaste = () => setTimeout(() => { if (/spotify[:.]/.test($('q').value)) submit($('q').value); });
+$('q').onpaste = () => setTimeout(() => { if (/spotify[:.]|youtu\.?be|music\.apple|deezer/.test($('q').value)) submit($('q').value); });
 $('attach').onsubmit = (e) => {
   e.preventDefault();
   const v = videoId($('yturl').value);
@@ -187,6 +202,21 @@ $('attach').onsubmit = (e) => {
 };
 $('try').onclick = () => submit(DEMO);
 $('audio').onended = next;
+// Deezer's preview addresses expire, so a saved song may need a fresh one. Try once.
+$('audio').onerror = async () => {
+  const song = current;
+  if (!song || song.retried) return;
+  song.retried = true;
+  const fresh = await find(song.source, song).catch(() => null);
+  if (current !== song || !fresh?.preview || fresh.preview === song.preview) return;
+  Object.assign(song, { preview: fresh.preview, previewFrom: fresh.previewFrom }); save();
+  $('audio').src = song.preview;
+};
+$('myapp').append(...PLATFORMS.map(([id, name]) => el('option', { value: id, textContent: name })));
+$('myapp').value = read('myapp');
+$('myapp').onchange = () => { write('myapp', $('myapp').value); if (current) drawLinks(); };
+$('ytkey').value = read('ytkey');
+$('ytkey').onchange = () => write('ytkey', $('ytkey').value.trim());
 $('art').onerror = () => { $('art').hidden = true; };
 $('clear').onclick = () => { songs = []; save(); drawShelf(); };
 $('share').onclick = async () => {
@@ -197,6 +227,6 @@ $('share').onclick = async () => {
 drawShelf();
 // Opened from a shared link, or from the phone's share sheet (which may use any of these).
 const p = new URLSearchParams(location.search);
-const shared = [p.get('url'), p.get('text'), p.get('title')].find((v) => v && /spotify|music\.apple|deezer/.test(v));
+const shared = [p.get('url'), p.get('text'), p.get('title')].find((v) => v && /spotify|youtu|music\.apple|deezer/.test(v));
 const sharedVideo = /^[\w-]{11}$/.test(p.get('v') ?? '') ? p.get('v') : undefined;
 if (shared) submit(shared, sharedVideo);
