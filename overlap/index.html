@@ -136,9 +136,9 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 
 <section id="calls" style="padding-top:0"><h2>When to call</h2><p id="gap"></p>
 <div id="next"></div><div class="row"><button class="go" id="copycall">Copy the plan</button><a class="btn" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a></div>
-<div><div class="day" style="border:0;padding-bottom:0"><b class="sm">London</b><div class="ax" id="axa"></div><b class="sm">Chwk</b><div class="ax" id="axb"></div></div><div id="days"></div>
-<p class="sm mut" style="margin-top:10px">Pink is London free, yellow is Chilliwack free, red is both.</p></div>
-<details><summary>Set your real hours</summary><div class="two" id="hours"></div></details></section>
+<div><div class="day" style="border:0;padding-bottom:0"><b class="sm" id="na">London</b><div class="ax" id="axa"></div><b class="sm" id="nb">BC</b><div class="ax" id="axb"></div></div><div id="days"></div>
+<p class="sm mut" style="margin-top:10px"><span id="key"></span></p></div>
+<details><summary>Set your names and real hours</summary><div class="two" id="hours"></div></details></section>
 
 <section id="flights" class="y"><div><h2>Flights, both ways</h2><p id="fstat">Fares for each day, from London to Vancouver and back.</p></div>
 <div class="row"><label for="f-from">From<input type="date" id="f-from" data-live></label><label for="f-days">Show<select id="f-days" data-live><option value="7">7 days</option><option value="14">14 days</option></select></label><label for="f-ret">Ticket<select id="f-ret" data-live><option value="0">One way</option><option value="7">Return, 7 nights</option><option value="10">Return, 10 nights</option><option value="14">Return, 14 nights</option><option value="21">Return, 21 nights</option></select></label><label for="f-stop">Stops<select id="f-stop" data-live><option value="1">One at most</option><option value="0">Direct only</option><option value="any">Any</option></select></label><button class="go" id="fgo">Get live fares</button></div>
@@ -203,21 +203,23 @@ function put(id,v){
  d.collection('overlap').limit(1000).onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());S=n;if(!s.metadata.fromCache){ready=true;clearTimeout(slow);status('Shared')}draw(true);maybe()},
  ()=>{clearTimeout(slow);status('Saved data unavailable. Reload to retry.')})})();
 
+/* Names are saved data, with the city as the fallback */
+const CT={a:'London',b:'Chilliwack'},nm=p=>String(S.people?.[p]||'').trim()||CT[p],named=p=>nm(p)!==CT[p];
 /* Hero */
 $('trees').innerHTML=[[628,120],[668,90],[712,140],[756,100],[800,126],[868,96],[925,130],[985,104],[1040,140],[1100,110],[1160,134]].map(([x,h])=>`<path d="M${x} ${560-h}l${h*.16} ${h*.36}h-${h*.07}l${h*.13} ${h*.3}h-${h*.08}l${h*.12} ${h*.4}h-${h*.52}l${h*.12} -${h*.4}h-${h*.08}l${h*.13} -${h*.3}h-${h*.07}z"/>`).join('');
 const trip=()=>S.trip&&valid(S.trip.date)?S.trip:null,meet=t=>toMs(t.dir==='AB'?'b':'a',t.date,/^\d\d:\d\d$/.test(t.time)?t.time:'12:00');
 const cond=(p,t)=>({s:'probably asleep',w:'at work',f:'free'})[state(p,t)];
 function hero(){const now=Date.now();
- for(const p of'ab'){const d=loc(p,now),e=$('c'+p);e.firstChild.textContent=hm(d);e.lastChild.textContent=(p==='a'?'London':'Chilliwack')+', '+cond(p,now)}
+ for(const p of'ab'){const d=loc(p,now),e=$('c'+p);e.firstChild.textContent=hm(d);e.lastChild.textContent=(named(p)?nm(p)+' in ':'')+CT[p]+', '+cond(p,now)}
  const t=trip(),big=$('count').firstChild,lab=$('count').lastChild;let prog=.08;
  if(!t){big.textContent='?';lab.textContent='days until you meet';$('tripline').textContent='No visit booked yet. Pick a date, even a pencilled one.';$('tripbtn').textContent='Set the day'}
  else{const m=meet(t),left=m-now,end=m+(+t.nights||0)*D,s=valid(t.last)?toMs('a',t.last):m-120*D;prog=Math.min(1,Math.max(.03,(now-s)/(m-s||1)));
   if(left>0){const d=Math.floor(left/D),h=Math.floor(left%D/H),mi=Math.floor(left%H/6e4);big.textContent=d||h+'h';lab.textContent=d?`day${d>1?'s':''}, ${h} h ${mi} min`:`${mi} min to go`}
   else if(now<end){big.textContent='Now';lab.textContent='Together. Put the phone down.';prog=1}
   else{big.textContent='Next?';lab.textContent='Time to pick another day';prog=.03}
-  $('tripline').textContent=(t.dir==='AB'?'London goes to Chilliwack':t.dir==='BA'?'Chilliwack comes to London':'Meeting somewhere else')+', '+nice(t.date)+' '+t.date.slice(0,4)+', '+(+t.nights||1)+' nights. '+(t.ok==='b'?'Flights booked.':'Pencilled in.');$('tripbtn').textContent='Change'}
+  $('tripline').textContent=(t.dir==='AB'?nm('a')+' goes to Chilliwack':t.dir==='BA'?nm('b')+' comes to London':'Meeting somewhere else')+', '+nice(t.date)+' '+t.date.slice(0,4)+', '+(+t.nights||1)+' nights. '+(t.ok==='b'?'Flights booked.':'Pencilled in.');$('tripbtn').textContent='Change'}
  const x=(1-prog)*118;['d1','d2'].forEach(i=>$(i).style.transform=`translateX(${-x}px)`);['d3','d4'].forEach(i=>$(i).style.transform=`translateX(${x}px)`)}
-$('tripbtn').onclick=()=>{const t=trip()||{};if(t.date){$('t-dir').value=t.dir;$('t-date').value=t.date;$('t-time').value=t.time;$('t-n').value=t.nights;$('t-last').value=t.last||'';$('t-ok').value=t.ok}$('tdel').hidden=!t.date;$('dlg').showModal()};
+$('tripbtn').onclick=()=>{const t=trip()||{};if(t.date){$('t-dir').value=t.dir;$('t-date').value=t.date;$('t-time').value=t.time;$('t-n').value=t.nights;$('t-last').value=t.last||'';$('t-ok').value=t.ok}$('t-dir').options[0].textContent=nm('a')+' goes to Chilliwack';$('t-dir').options[1].textContent=nm('b')+' comes to London';$('tdel').hidden=!t.date;$('dlg').showModal()};
 $('tclose').onclick=()=>$('dlg').close();
 $('tdel').onclick=()=>{const o=S.trip;if(put('trip',null)){$('dlg').close();say('Visit removed',()=>put('trip',o))}};
 $('tform').onsubmit=e=>{e.preventDefault();const last=$('t-last').value,date=$('t-date').value;if(last&&last>=date)return say('The last day together has to be before the next one.');
@@ -242,18 +244,18 @@ function calls(){const now=Date.now(),g=off('a',now)+7,y=new Date(now).getUTCFul
  $('gap').textContent=`Chilliwack is ${g} hours behind London. That becomes ${g===7?8:7} on ${nice(iso(new Date(ch)))} ${new Date(ch).getUTCFullYear()}. BC stopped changing its clocks in 2026, so older phones and apps can be an hour out in winter.`;
  const q=Math.ceil(now/9e5)*9e5,up=runs(q,7*96,both).filter(r=>r[1]-r[0]>=18e5),n=planned=up[0];
  const tm=(p,r)=>hm(loc(p,r[0]))+' to '+hm(loc(p,r[1])),dy=(p,t)=>{const s=iso(loc(p,t));return s===iso(loc(p,now))?'Today':nice(s)};
- $('next').innerHTML=n?['a','b'].map(p=>`<div><b>${p==='a'?'London':'Chilliwack'}, ${dy(p,n[0])}</b><div class="big">${tm(p,n)}</div>${p==='a'?'Next time you are both free':dur(n[1]-n[0])+' together'}</div>`).join(''):'<div><b>No shared free time in the next week</b></div><div>Try moving a lunch break or a bedtime below.</div>';
+ $('next').innerHTML=n?['a','b'].map(p=>`<div><b>${esc(nm(p))}, ${dy(p,n[0])}</b><div class="big">${tm(p,n)}</div>${p==='a'?'Next time you are both free':dur(n[1]-n[0])+' together'}</div>`).join(''):'<div><b>No shared free time in the next week</b></div><div>Try moving a lunch break or a bedtime below.</div>';
  $('copycall').disabled=!n;$('gcal').hidden=!n;
  if(n){const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');$('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text=Our+call&dates='+z(n[0])+'/'+z(Math.min(n[1],n[0]+2*H))}
  const t0=toMs('a',today()),ax=p=>[0,6,12,18,24].map(h=>`<span style="left:${h/.24}%">${p==='a'?pad(h%24):pad(loc('b',t0+h*H).getUTCHours())}:00</span>`).join('');
- $('axa').innerHTML=ax('a');$('axb').innerHTML=ax('b');
+ $('na').textContent=nm('a');$('nb').textContent=named('b')?nm('b'):'BC';$('key').textContent=`Pink is ${nm('a')} free, yellow is ${nm('b')} free, red is both.`;$('axa').innerHTML=ax('a');$('axb').innerHTML=ax('b');
  $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const ds=addD(today(),i),s=toMs('a',ds),seg=(f,c)=>runs(s,96,f).map(r=>`<i class="${c}" style="left:${(r[0]-s)/D*100}%;width:${(r[1]-r[0])/D*100}%"></i>`).join(''),b=runs(s,96,both).filter(r=>r[1]-r[0]>=18e5);
-  return`<div class="day"><b>${i?nice(ds).slice(0,6):'Today'}</b><div class="bar">${seg(t=>state('a',t)==='f','a')}${seg(t=>state('b',t)==='f','b')}${seg(both,'o')}${i?'':`<u style="left:${(now-s)/D*100}%"></u>`}</div><div class="when">${b.length?b.map(r=>`<b>${tm('a',r)}</b> London, ${tm('b',r)} Chilliwack`).join('<br>'):'No shared free time'}</div></div>`}).join('')}
-$('copycall').onclick=async()=>{const n=planned,f=p=>`${nice(iso(loc(p,n[0])))} ${hm(loc(p,n[0]))}`,s=`Call? ${f('a')} London, ${f('b')} Chilliwack.`;try{await navigator.clipboard.writeText(s);say('Copied. Paste it to them.')}catch{say(s)}};
-function hours(){if($('hours').contains(document.activeElement)&&document.activeElement.type==='time')return;
+  return`<div class="day"><b>${i?nice(ds).slice(0,6):'Today'}</b><div class="bar">${seg(t=>state('a',t)==='f','a')}${seg(t=>state('b',t)==='f','b')}${seg(both,'o')}${i?'':`<u style="left:${(now-s)/D*100}%"></u>`}</div><div class="when">${b.length?b.map(r=>`<b>${tm('a',r)}</b> ${esc(nm('a'))}, ${tm('b',r)} ${esc(nm('b'))}`).join('<br>'):'No shared free time'}</div></div>`}).join('')}
+$('copycall').onclick=async()=>{const n=planned,f=p=>`${nice(iso(loc(p,n[0])))} ${hm(loc(p,n[0]))}`,s=`Call? ${f('a')} for ${nm('a')}, ${f('b')} for ${nm('b')}.`;try{await navigator.clipboard.writeText(s);say('Copied. Paste it to them.')}catch{say(s)}};
+function hours(){if($('hours').contains(document.activeElement)&&document.activeElement.matches('input'))return;
  $('hours').innerHTML=['a','b'].map(p=>{const h=hrs(p),f=(k,l)=>`<label for="h-${p}-${k}">${l}<input data-live type="time" id="h-${p}-${k}" data-p="${p}" data-k="${k}" value="${esc(h[k])}"></label>`;
- return`<div><h3>${p==='a'?'London':'Chilliwack'}</h3><div class="grid4">${f('wake','Up')}${f('sleep','Asleep')}${f('ws','Work starts')}${f('we','Work ends')}${f('lunch','Lunch hour')}</div><b class="sm">Working days</b><div class="dow">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-p="${p}" data-d="${d}" aria-label="${DN[d]}" aria-pressed="${h.days.includes(d)}">${DN[d][0]}</button>`).join('')}</div></div>`}).join('')}
-$('hours').onchange=e=>{const{p,k}=e.target.dataset;if(k&&/^\d\d:\d\d/.test(e.target.value))put('hours-'+p,{...hrs(p),[k]:e.target.value.slice(0,5)})};
+ return`<div><h3>${esc(nm(p))}</h3><label for="n-${p}" style="margin-top:10px">Name<input data-live id="n-${p}" data-n="${p}" maxlength="30" value="${esc(S.people?.[p]||'')}"></label><div class="grid4">${f('wake','Up')}${f('sleep','Asleep')}${f('ws','Work starts')}${f('we','Work ends')}${f('lunch','Lunch hour')}</div><b class="sm">Working days</b><div class="dow">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-p="${p}" data-d="${d}" aria-label="${DN[d]}" aria-pressed="${h.days.includes(d)}">${DN[d][0]}</button>`).join('')}</div></div>`}).join('')}
+$('hours').onchange=e=>{const{p,k,n}=e.target.dataset;if(n)return put('people',{...S.people,[n]:e.target.value.trim()});if(k&&/^\d\d:\d\d/.test(e.target.value))put('hours-'+p,{...hrs(p),[k]:e.target.value.slice(0,5)})};
 $('hours').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const{p}=b.dataset,d=+b.dataset.d,h=hrs(p);put('hours-'+p,{...h,days:h.days.includes(d)?h.days.filter(x=>x!==d):[...h.days,d]});hours();$('hours').querySelector(`[data-p=${p}][data-d="${d}"]`).focus()};
 
 /* Flights */
@@ -335,7 +337,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 $('iform').onsubmit=e=>{e.preventDefault();const t=$('i-t').value.trim();if(t&&put('idea-'+uid(),{t})){e.target.reset();say('Added')}};
 
 /* Places: id, name, area, note, kind, seen in 2026 listings */
-const PL={london:{h:'London, minus the queues',t:'For when Chilliwack comes over.',c:'London',k:['Music','Film & art','Outside','Rummage'],i:[
+const PL={london:{h:'London, minus the queues',c:'London',k:['Music','Film & art','Outside','Rummage'],i:[
 ['oto','Cafe Oto','Dalston','Experimental and improvised music most nights, a plain café by day, and a shop full of records you will not see elsewhere.','Music',1],
 ['windmill','The Windmill','Brixton','Small, scruffy pub venue where half of south London\'s guitar bands started.','Music',1],
 ['moth','MOTH Club','Hackney','Gold glitter ceiling in an old servicemen\'s club. Look for the Deptford Northern Soul Club nights.','Music',1],
@@ -352,7 +354,7 @@ const PL={london:{h:'London, minus the queues',t:'For when Chilliwack comes over
 ['dept','Deptford Market','Deptford','House-clearance junk piled on the ground. Wednesday, Friday, Saturday, early.','Rummage'],
 ['barge','Word on the Water','King\'s Cross','Secondhand bookshop on a barge, with a stove in winter.','Rummage'],
 ['rye','Rye Lane, end to end','Peckham','Plantain, wigs, reggae and phone cases. Finish up at the arcades and Copeland Park.','Rummage']]},
-chilliwack:{h:'Chilliwack, and into Vancouver',t:'For when London goes over.',c:'BC',k:['Chilliwack','Outside','Vancouver'],i:[
+chilliwack:{h:'Chilliwack, and into Vancouver',c:'BC',k:['Chilliwack','Outside','Vancouver'],i:[
 ['book','The Book Man','Wellington Ave','Huge used bookshop downtown, known for its cats. Give it two hours.','Chilliwack'],
 ['1881','District 1881','Downtown','A handful of rebuilt lanes with small food places and shops. Best at night.','Chilliwack',1],
 ['flash','Flashback Brewery','Downtown','Beer in a mid-century brick building that used to be a Safeway. Live music now and then.','Chilliwack'],
@@ -370,10 +372,10 @@ chilliwack:{h:'Chilliwack, and into Vancouver',t:'For when London goes over.',c:
 ['rio','Rio Theatre','Commercial-Broadway','Late-night cult films on Fridays, with a bar.','Vancouver'],
 ['iona','Iona Jetty','Richmond','A 4 km walk straight out to sea on top of a pipe, next to the airport. Go on arrival or departure day.','Outside']]}};
 const pk={london:'All',chilliwack:'All'};
-for(const c in PL){const P=PL[c],s=$(c);s.innerHTML=`<div><h2>${P.h}</h2><p>${P.t}</p></div><div class="seg"></div><div class="list"></div><form class="row"><label for="p-${c}-n" style="flex:2 1 180px">Add a place<input id="p-${c}-n" maxlength="80" required></label><label for="p-${c}-w" style="flex:3 1 200px">Why<input id="p-${c}-w" maxlength="200"></label><button class="go">Add it</button></form>`;
+for(const c in PL){const P=PL[c],s=$(c);s.innerHTML=`<div><h2>${P.h}</h2><p class="for"></p></div><div class="seg"></div><div class="list"></div><form class="row"><label for="p-${c}-n" style="flex:2 1 180px">Add a place<input id="p-${c}-n" maxlength="80" required></label><label for="p-${c}-w" style="flex:3 1 200px">Why<input id="p-${c}-w" maxlength="200"></label><button class="go">Add it</button></form>`;
  s.querySelector('.seg').onclick=e=>{const k=e.target.dataset.k;if(k){pk[c]=k;place(c);s.querySelector(`[data-k="${k}"]`).focus()}};
  s.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$(`p-${c}-n`).value.trim();if(n&&put('place-'+uid(),{c,n,w:$(`p-${c}-w`).value.trim()})){e.target.reset();say('Added')}}}
-function place(c){const P=PL[c],s=$(c),all=[...P.i.filter(i=>!S['hide-'+i[0]]),...Object.keys(S).filter(k=>k.startsWith('place-')&&S[k].c===c).map(k=>[k,S[k].n,'',S[k].w,'Yours',0,1])],k=pk[c];
+function place(c){const P=PL[c],s=$(c);s.querySelector('.for').textContent=c==='london'?`For when ${nm('b')} comes over.`:`For when ${nm('a')} goes over.`;const all=[...P.i.filter(i=>!S['hide-'+i[0]]),...Object.keys(S).filter(k=>k.startsWith('place-')&&S[k].c===c).map(k=>[k,S[k].n,'',S[k].w,'Yours',0,1])],k=pk[c];
  s.querySelector('.seg').innerHTML=['All',...P.k,'Yours','Done'].map(x=>`<button data-k="${esc(x)}" aria-pressed="${x===k}">${esc(x)}</button>`).join('');
  s.querySelector('.list').innerHTML=all.filter(i=>k==='All'||(k==='Done'?isDone(i[0]):i[4]===k)).map(i=>`<div class="it${isDone(i[0])?' done':''}"><h3>${esc(i[1])}</h3>${tick(i[0],i[1])}${i[3]?`<p>${esc(i[3])}</p>`:''}<div class="foot"><span>${esc([i[2],i[5]?'2026 listings':i[6]?'added by you':''].filter(Boolean).join(', '))}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i[1]+' '+i[2]+' '+P.c)}" target="_blank" rel="noopener">Map</a><button class="link" data-${i[6]?'del':'hide'}="${esc(i[0])}">Remove</button></div></div>`).join('')||'<p>Nothing here yet.</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tick],[data-del],[data-hide]');if(!b)return;const{tick:t,del,hide}=b.dataset;
