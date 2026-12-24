@@ -1,0 +1,202 @@
+const $ = (id) => document.getElementById(id);
+const DEMO = 'https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8';
+const country = (navigator.language.match(/-([A-Z]{2})\b/) ?? [])[1] ?? 'US';
+let songs = [], current = null, player = null, api = null, turn = 0;
+
+try { songs = JSON.parse(localStorage.getItem('songs') ?? '[]'); } catch { /* storage off */ }
+const save = () => { try { localStorage.setItem('songs', JSON.stringify(songs)); } catch { /* storage off */ } };
+const say = (text) => { $('msg').textContent = text ?? ''; $('msg').hidden = !text; };
+
+async function call(path, q) {
+  let r;
+  try { r = await fetch(`/api/${path}?country=${country}&q=${encodeURIComponent(q)}`); }
+  catch { throw new Error('Can’t reach the app. Check your connection.'); }
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error);
+  return body;
+}
+
+const videoId = (text) => text.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/)?.[1];
+
+async function submit(text, video) {
+  text = text.trim();
+  if (!text) return $('q').focus();
+  const mine = ++turn;
+  say(); $('results').hidden = true;
+  $('go').disabled = true; $('go').textContent = 'Finding…';
+  try {
+    if (/spotify:|https?:\/\/|\.(com|link)\//i.test(text)) {
+      const song = await call('song', text);
+      if (mine !== turn) return;
+      $('q').value = '';
+      // A YouTube link someone added by hand stays with the song.
+      const byHand = video ?? songs.find((s) => s.id === song.id && s.byHand)?.video;
+      if (byHand) attach(song, byHand);
+      add(song); play(song);
+    } else {
+      const found = await call('search', text);
+      if (mine !== turn) return;
+      if (!found.length) return say(`No songs found for “${text}”. Try adding the artist.`);
+      $('results').replaceChildren(...found.map((s) => row(s, () => submit(s.link))));
+      $('results').hidden = false;
+    }
+  } catch (e) { if (mine === turn) say(e.message); }
+  finally { if (mine === turn) { $('go').disabled = false; $('go').textContent = 'Play'; } }
+}
+
+function attach(song, video) {
+  song.video = video; song.byHand = true;
+  Object.assign(song.links.find((l) => l.id === 'youtube'), { url: `https://www.youtube.com/watch?v=${video}`, exact: true });
+}
+
+function add(song) {
+  songs = [song, ...songs.filter((s) => s.id !== song.id)].slice(0, 60);
+  save();
+}
+
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+
+function row(song, onPick, onRemove) {
+  const li = el('li', {}, el('button', { type: 'button', className: 'song', onclick: onPick },
+    song.art ? el('img', { src: song.art, alt: '', loading: 'lazy' }) : el('i'),
+    el('span', {}, el('b', { textContent: song.title }), el('small', { textContent: song.artist }))));
+  if (onRemove) {
+    const x = el('button', { type: 'button', className: 'x', textContent: '×', onclick: onRemove });
+    x.setAttribute('aria-label', `Remove ${song.title}`);
+    li.append(x);
+  }
+  return li;
+}
+
+function drawShelf() {
+  $('shelf').hidden = !songs.length;
+  $('queue').replaceChildren(...songs.map((s) => {
+    const li = row(s, () => play(s), () => { songs = songs.filter((o) => o.id !== s.id); save(); drawShelf(); });
+    if (s.id === current?.id) { li.classList.add('on'); li.firstChild.setAttribute('aria-current', 'true'); }
+    return li;
+  }));
+}
+
+function play(song) {
+  current = song;
+  say();
+  $('results').hidden = true; $('empty').hidden = true; $('now').hidden = false;
+  $('title').textContent = song.title;
+  $('artist').textContent = [song.artist, song.album].filter(Boolean).join(', ');
+  $('art').hidden = !song.art;
+  if (song.art) $('art').src = song.art;
+  $('links').replaceChildren(...song.links.map((l) => el('li', {},
+    el('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.name, el('span', { textContent: l.exact ? 'Open song' : 'Search' })))));
+  $('share').textContent = 'Copy a link anyone can play';
+  document.title = `${song.title} · Passalong`;
+  history.replaceState(null, '', `/?url=${encodeURIComponent(song.source)}${song.byHand ? `&v=${song.video}` : ''}`);
+  tint(song.art);
+  drawShelf();
+  $('audio').pause();
+  if (song.video) playVideo(song); else playPreview(song, '');
+  scrollTo({ top: 0 });
+}
+
+function next() {
+  const i = songs.findIndex((s) => s.id === current?.id);
+  if (i >= 0 && songs[i + 1]) play(songs[i + 1]);
+}
+
+function loadApi() {
+  api ??= new Promise((ok, no) => {
+    window.onYouTubeIframeAPIReady = ok;
+    document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { api = null; no(); } }));
+  });
+  return api;
+}
+
+async function playVideo(song) {
+  $('video').hidden = false; $('sleeve').hidden = true; $('audio').hidden = true;
+  $('attach').hidden = true;
+  $('how').textContent = 'Full song, playing from YouTube';
+  try { await loadApi(); } catch { return current === song && playPreview(song, 'YouTube’s player couldn’t load.'); }
+  if (current !== song) return;
+  // A fresh player per song keeps a late error from one song off the next.
+  player?.destroy();
+  $('video').replaceChildren(el('div', { id: 'yt' }));
+  player = new YT.Player('yt', {
+    host: 'https://www.youtube-nocookie.com', videoId: song.video, width: '100%', height: '100%',
+    playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+    events: {
+      onStateChange: (e) => { if (e.data === 0 && current === song) next(); },
+      onError: () => { if (current === song) playPreview(song, 'YouTube won’t play this one outside its own site.'); },
+    },
+  });
+}
+
+function playPreview(song, why) {
+  player?.destroy(); player = null;
+  $('video').hidden = true; $('sleeve').hidden = false;
+  $('audio').hidden = !song.preview;
+  $('how').textContent = `${why} ${song.preview ? 'Playing a 30-second preview from Apple Music.' : 'There’s no preview for this one.'}`.trim();
+  $('attach').hidden = false; $('yturl').value = '';
+  $('find').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song.title} ${song.artist}`)}`;
+  if (song.preview) { $('audio').src = song.preview; $('audio').play().catch(() => { /* needs a tap */ }); }
+}
+
+/** Colours the page from the cover, keeping the text readable. */
+function tint(src) {
+  const set = (r, g, b) => {
+    const lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const s = document.documentElement.style;
+    s.setProperty('--bg', `rgb(${r} ${g} ${b})`);
+    s.setProperty('--ink', L > 0.2 ? '#1d1320' : '#ffffff');
+  };
+  if (!src) return set(246, 183, 60);
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onerror = () => { if (current?.art === src) set(246, 183, 60); };
+  img.onload = () => {
+    if (current?.art !== src) return;
+    try {
+      const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 });
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0, 32, 32);
+      const d = x.getImageData(0, 0, 32, 32).data, bins = new Map();
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+        const k = `${r >> 5},${g >> 5},${b >> 5}`;
+        const bin = bins.get(k) ?? [0, 0, 0, 0, 0];
+        const w = 1 + (Math.max(r, g, b) - Math.min(r, g, b)) / 32; // favour colour over grey
+        bins.set(k, [bin[0] + w, bin[1] + r, bin[2] + g, bin[3] + b, bin[4] + 1]);
+      }
+      const [, r, g, b, n] = [...bins.values()].sort((p, q) => q[0] - p[0])[0];
+      set(Math.round(r / n), Math.round(g / n), Math.round(b / n));
+    } catch { set(246, 183, 60); }
+  };
+  img.src = src;
+}
+
+$('form').onsubmit = (e) => { e.preventDefault(); submit($('q').value); };
+$('q').onpaste = () => setTimeout(() => { if (/spotify[:.]/.test($('q').value)) submit($('q').value); });
+$('attach').onsubmit = (e) => {
+  e.preventDefault();
+  const v = videoId($('yturl').value);
+  if (!v) return say('That isn’t a YouTube video link. On YouTube, use Share, then Copy link.');
+  attach(current, v); add(current); play(current);
+};
+$('try').onclick = () => submit(DEMO);
+$('audio').onended = next;
+$('art').onerror = () => { $('art').hidden = true; };
+$('clear').onclick = () => { songs = []; save(); drawShelf(); };
+$('share').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+  catch { say(`Copy this link: ${location.href}`); }
+};
+
+drawShelf();
+// Opened from a shared link, or from the phone's share sheet (which may use any of these).
+const p = new URLSearchParams(location.search);
+const shared = [p.get('url'), p.get('text'), p.get('title')].find((v) => v && /spotify|music\.apple|deezer/.test(v));
+const sharedVideo = /^[\w-]{11}$/.test(p.get('v') ?? '') ? p.get('v') : undefined;
+if (shared) submit(shared, sharedVideo);

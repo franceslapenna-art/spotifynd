@@ -1,0 +1,9 @@
+{
+  "name": "passalong",
+  "version": "1.0.0",
+  "description": "Paste a Spotify song link and listen without Spotify.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20.12" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}

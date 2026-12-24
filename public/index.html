@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Passalong</title>
+<meta name="description" content="Paste a Spotify song link and listen without Spotify.">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#f6b73c">
+<link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Passalong</a>
+  <form id="form" class="field" role="search">
+    <label for="q" class="sr">Spotify song link or song name</label>
+    <input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Spotify link or song name">
+    <button id="go">Play</button>
+  </form>
+</header>
+<main>
+  <p id="msg" role="status" hidden></p>
+  <ol id="results" hidden></ol>
+  <section id="empty">
+    <div>
+      <h1>Hear the song, skip the Spotify account</h1>
+      <p>Someone sent you a Spotify link? Paste it above. Play it here, from YouTube or as an Apple preview, or open it in the music app you already have.</p>
+      <button id="try" type="button">Try it with a song</button>
+    </div>
+  </section>
+  <section id="now" hidden>
+    <div class="stage">
+      <div id="video"><div id="yt"></div></div>
+      <div id="sleeve"><div class="disc"></div><img id="art" alt=""></div>
+      <audio id="audio" controls></audio>
+    </div>
+    <div class="info">
+      <h2 id="title"></h2>
+      <p id="artist"></p>
+      <p id="how"></p>
+      <form id="attach" hidden>
+        <p>For the full song, <a id="find" target="_blank" rel="noopener">find it on YouTube</a>, then paste that link here. It will be remembered.</p>
+        <div class="field">
+          <label for="yturl" class="sr">YouTube link</label>
+          <input id="yturl" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="YouTube link">
+          <button>Play full song</button>
+        </div>
+      </form>
+      <ul id="links"></ul>
+      <button id="share" type="button">Copy a link anyone can play</button>
+    </div>
+  </section>
+  <section id="shelf" hidden>
+    <div class="row"><h3>Your songs</h3><button id="clear" type="button">Clear all</button></div>
+    <ol id="queue"></ol>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
