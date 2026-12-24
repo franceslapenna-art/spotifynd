@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlap</title>
+<meta name="claude:search" content="A shared long-distance relationship planner for a couple split between London and Chilliwack, BC. Counts down to the next visit, shows when both are free to call, checks fares both ways, suggests dates to do apart, and keeps lists of offbeat places in each city. Bold pink and yellow gig-poster look with two discs that slide together as the visit gets closer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--pink:#ff7ab8;--yel:#ffd91a;--red:#e8200c;--k:#17120f;--bg:light-dark(#fff,#17120f);--ink:light-dark(#17120f,#fbf6ee);--mut:light-dark(#5d544e,#b9aea4);--line:light-dark(#17120f,#fbf6ee);--soft:light-dark(#f1ede8,#2a231f);--hot:light-dark(#c81606,#ff7a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0;font-weight:700}
+p{margin:0;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+section{padding:clamp(36px,6vw,76px) max(16px,calc((100vw - 1180px)/2),4vw)}
+section>*+*{margin-top:22px}
+h2+p{margin-top:8px}.fare>b,.day>b{white-space:nowrap}
+.p{background:var(--pink);color:var(--k);--ink:#17120f;--mut:#4a2338;--line:#17120f;--soft:#ff9dcb;--hot:#8f0d02;color-scheme:light}
+.y{background:var(--yel);color:var(--k);--ink:#17120f;--mut:#51440a;--line:#17120f;--soft:#ffe663;--hot:#a31204;color-scheme:light}
+.mut{color:var(--mut)}.sm{font-size:14px}
+button,.btn,input,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:0}
+button,.btn{border:2px solid var(--line);background:transparent;padding:8px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:8px}
+button:hover,.btn:hover{background:var(--soft)}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}.p .go,.y .go{color:#fff}
+.go:hover{background:var(--red);border-color:var(--red);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.p button[aria-pressed=true],.y button[aria-pressed=true]{color:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{border:2px solid var(--line);background:transparent;padding:8px 10px;width:100%}
+select option{background:#fff;color:#17120f}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>label{flex:1 1 130px}
+.link{border:0;padding:0 4px;min-height:44px;text-decoration:underline;background:none}
+/* hero */
+#hero{position:relative;height:clamp(560px,52vw,680px);padding:0;overflow:hidden;background:linear-gradient(90deg,var(--pink) 50%,var(--yel) 50%);color:var(--k);--ink:#17120f;--line:#17120f;--soft:#fff}
+#hero>*{margin:0}
+#hero svg{position:absolute;inset:0;width:100%;height:100%}
+#hero h1{position:absolute;left:max(16px,4vw);top:18px;font-size:22px}
+.clk{position:absolute;top:58px;line-height:1.15}
+.clk b{display:block;font:400 clamp(28px,5vw,46px)/1.05 "Dela Gothic One","Arial Black",sans-serif;font-variant-numeric:tabular-nums}
+#ca{left:max(16px,4vw)}#cb{right:max(16px,4vw);text-align:right}
+#save{position:absolute;right:max(16px,4vw);top:22px;font-size:14px}
+#count{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none}
+#count .big{font-size:clamp(76px,13vw,124px);line-height:.95}
+#count span{display:block;font-weight:700;font-size:18px}
+#trip{position:absolute;left:0;right:0;bottom:0;background:var(--k);color:#fff;padding:12px max(16px,4vw);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;--line:#fff}
+#trip button:hover{background:#fff;color:var(--k)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);display:flex;overflow-x:auto;padding:0 max(8px,calc(4vw - 8px))}
+nav a{flex:none;padding:12px 12px;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+/* week */
+#wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:2px solid var(--line)}
+#wk button{border:0;border-right:2px solid var(--line);flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-height:104px;padding:12px;line-height:1.25}
+#wk button:last-child{border-right:0}
+#wk small{font-weight:500;font-size:14px}
+#wk button[aria-pressed=true]{background:var(--red);color:#fff}
+/* calls */
+#next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--line)}
+#next>div{padding:16px 18px;color:var(--k)}#next>div:first-child{background:var(--pink)}#next>div:last-child{background:var(--yel)}
+#next .big{font-size:clamp(26px,5vw,48px)}
+.day{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.bar{position:relative;height:30px;background:var(--soft);overflow:hidden}
+.bar i{position:absolute;top:0;height:50%}.bar i.a{background:var(--pink)}.bar i.b{background:var(--yel);top:50%}.bar i.o{background:var(--red);height:100%}
+.bar u{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.ax{position:relative;height:20px;font-size:13px;color:var(--mut)}.ax span{position:absolute;transform:translateX(-50%)}
+.ax span:first-child{transform:none}.ax span:last-child{transform:translateX(-100%)}
+.when{grid-column:2;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.dow{display:flex;gap:4px}.dow button{flex:1;padding:0;min-width:0}
+details>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+/* flights */
+.fare{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:58px}
+.fare b.big{font-size:22px;font-weight:400}.fare.low{background:var(--red);color:#fff;padding-inline:10px;margin-inline:-10px;border-color:transparent}.fare.low .mut{color:#fff}
+.fare a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.tl{position:relative;height:56px;background:var(--soft);border:2px solid var(--line)}
+.tl i{position:absolute;top:0;bottom:0;background:var(--red)}.tl span{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;color:#fff;padding:0 8px;white-space:nowrap;overflow:hidden}
+.mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end}
+.mon div{text-align:center;font-size:13px}.mon i{display:block;background:var(--ink)}.mon .c i{background:var(--red)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px 28px}
+/* ideas */
+#pick{background:var(--k);color:#fff;padding:clamp(18px,3vw,32px);--line:#fff;--soft:#3a312c;--ink:#fff;--mut:#d5cabf}
+#pick .big{font-size:clamp(28px,4.6vw,46px)}#pick>*+*{margin-top:12px}
+#pick .go{background:var(--yel);border-color:var(--yel);color:var(--k)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
+.it{border-top:2px solid var(--line);padding:12px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;align-content:start}
+.it p{grid-column:1;font-size:15px}.it.done h3{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red)}
+.it .tick{grid-column:2;grid-row:1/4;width:44px;padding:0;align-self:start;font-size:20px}
+.it .tick[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.it .foot{grid-column:1;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.it .foot a,.it .foot button{min-height:36px;display:inline-flex;align-items:center;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+dialog{border:3px solid #17120f;background:#fff;color:#17120f;--ink:#17120f;--line:#17120f;--soft:#f1ede8;--bg:#fff;--mut:#5d544e;padding:22px;width:min(480px,calc(100vw - 32px));color-scheme:light}
+dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h2{font-size:30px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;font-weight:600;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}#toast button{border:0;text-decoration:underline;min-height:36px;padding:0 4px}
+#toast button:hover{background:none}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}#wk{grid-template-columns:minmax(0,1fr)}#wk button{border-right:0;border-bottom:2px solid var(--line);min-height:56px;flex-direction:row;align-items:center}#wk button:last-child{border-bottom:0}.day{grid-template-columns:52px minmax(0,1fr)}.mon div{font-size:13px}.mon .l{font-size:0}.mon .l::first-letter{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.disc{transition:transform .9s cubic-bezier(.2,.8,.2,1)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<div id="hero">
+<svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><clipPath id="cl"><circle class="disc" id="d1" cx="600" cy="310" r="128"/></clipPath><clipPath id="L"><path d="M0 0h600v620H0z"/></clipPath><clipPath id="R"><path d="M600 0h600v620H600z"/></clipPath></defs>
+<g clip-path="url(#L)">
+ <g fill="none" stroke="#c4427f" stroke-width="5"><path d="M60 560V330M110 560V318M160 560V314M210 560V318M260 560V330M60 340Q160 300 260 340M60 410Q160 370 260 410M60 480Q160 440 260 480"/></g>
+ <path fill="#c4427f" d="M300 600V250h74v350zM505 600V360h62v240z"/>
+ <g fill="#ff7ab8"><path d="M310 266h14v12h-14zM332 266h14v12h-14zM354 266h14v12h-14zM310 294h14v12h-14zM354 294h14v12h-14zM332 322h14v12h-14zM310 350h14v12h-14zM332 350h14v12h-14zM354 378h14v12h-14zM310 406h14v12h-14zM332 434h14v12h-14zM354 434h14v12h-14z"/></g>
+ <path fill="#17120f" d="M0 620V520h40v-34h16v34h60v-40h14v40h70v-26h16v26h64v-44h12v44h50v-30h16v30h62v-42h12v42h54v-28h16v28h60v-40h14v40h34v100z"/>
+ <path stroke="#17120f" stroke-width="3" fill="none" d="M424 482v-40M412 446h24M416 456h16M548 482v-44M536 442h24M540 452h16M118 482v-38M108 448h20"/>
+ <g fill="#ffd91a"><path d="M60 545h16v22H60zM150 545h16v22h-16zM176 545h16v22h-16zM300 548h16v22h-16zM395 548h16v22h-16zM470 548h16v22h-16zM556 548h16v22h-16z"/></g>
+</g>
+<g clip-path="url(#R)">
+ <path fill="#f0a400" d="M600 470L690 390L745 425L850 235L905 300L950 262L1040 400L1110 350L1200 440V620H600z"/>
+ <path fill="#fff" d="M850 235L905 300L890 318L872 300L856 330L838 306L818 318L806 315zM950 262L978 305L956 318L944 298L926 312L920 288z"/>
+ <path fill="#17120f" d="M600 620V540Q760 500 900 530T1200 510V620z"/>
+ <g id="trees" fill="#17120f"></g>
+</g>
+<g fill="#fff"><circle class="disc" id="d2" cx="600" cy="310" r="128"/><circle class="disc" id="d3" cx="600" cy="310" r="128"/></g>
+<g clip-path="url(#cl)"><circle class="disc" id="d4" cx="600" cy="310" r="128" fill="#ff5a3c"/></g>
+</svg>
+<h1>Overlap</h1><span id="save" role="status"></span>
+<div class="clk" id="ca"><b>--:--</b><span></span></div>
+<div class="clk" id="cb"><b>--:--</b><span></span></div>
+<div id="count" aria-live="off"><div class="big">?</div><span>days until you meet</span></div>
+<div id="trip"><span id="tripline">No visit booked yet. Pick a date, even a pencilled one.</span><button id="tripbtn">Set the day</button></div>
+</div>
+
+<nav aria-label="Sections"><a href="#week">This week</a><a href="#calls">Calls</a><a href="#flights">Flights</a><a href="#dates">Dates apart</a><a href="#london">London</a><a href="#chilliwack">Chilliwack</a></nav>
+
+<section id="week"><div><h2>Keep it ticking</h2><p class="mut">Five small things a week. Clears itself every Monday.</p></div><div id="wk"></div></section>
+
+<section id="calls" style="padding-top:0"><h2>When to call</h2><p id="gap"></p>
+<div id="next"></div><div class="row"><button class="go" id="copycall">Copy the plan</button><a class="btn" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a></div>
+<div><div class="day" style="border:0;padding-bottom:0"><b class="sm">London</b><div class="ax" id="axa"></div><b class="sm">Chwk</b><div class="ax" id="axb"></div></div><div id="days"></div>
+<p class="sm mut" style="margin-top:10px">Pink is London free, yellow is Chilliwack free, red is both.</p></div>
+<details><summary>Set your real hours</summary><div class="two" id="hours"></div></details></section>
+
+<section id="flights" class="y"><div><h2>Flights, both ways</h2><p id="fstat">Fares for each day, from London to Vancouver and back.</p></div>
+<div class="row"><label for="f-from">From<input type="date" id="f-from" data-live></label><label for="f-days">Show<select id="f-days" data-live><option value="7">7 days</option><option value="14">14 days</option></select></label><label for="f-ret">Ticket<select id="f-ret" data-live><option value="0">One way</option><option value="7">Return, 7 nights</option><option value="10">Return, 10 nights</option><option value="14">Return, 14 nights</option><option value="21">Return, 21 nights</option></select></label><label for="f-stop">Stops<select id="f-stop" data-live><option value="1">One at most</option><option value="0">Direct only</option><option value="any">Any</option></select></label><button class="go" id="fgo">Get live fares</button></div>
+<div class="two"><div><h3>London to Vancouver</h3><p class="sm mut">Priced in pounds</p><div id="fa"></div></div><div><h3>Vancouver to London</h3><p class="sm mut">Priced in Canadian dollars</p><div id="fb"></div></div></div>
+
+<div style="margin-top:52px"><h2>When to buy</h2></div>
+<div class="two"><div><label for="b-date">If you fly on<input type="date" id="b-date" data-live></label><p id="btext" style="margin:14px 0"></p><div class="tl" id="tl"></div><div class="row sm" style="justify-content:space-between;margin-top:4px"><span>Today</span><span>You fly</span></div></div>
+<div><h3>Cheaper months to fly</h3><p class="sm" style="margin:4px 0 14px">January and November come up cheapest leaving London, October leaving Vancouver. July, August and Christmas are peak.</p><div class="mon" id="mon"></div></div></div>
+<p class="sm mut">Buying window from Kayak (18 weeks out), Cheapflights (87 days) and Skyscanner (about 40 days) for this route, read December 2026. They disagree, so treat it as a guide. The month bars show rough order, not prices.</p>
+<div class="facts">
+<div><h3>Direct flights</h3><p>Air Canada and British Airways fly direct from Heathrow. BA also runs a daily summer flight from Gatwick, planned from 1 May 2027. It's about ten hours going west.</p></div>
+<div><h3>Paperwork</h3><p>Canadians need a <a href="https://www.gov.uk/eta" target="_blank" rel="noopener">UK ETA</a>, reported at £20. British visitors flying in need a <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html" target="_blank" rel="noopener">Canadian eTA</a>, C$7. Visits are up to six months. Buy only from the official sites.</p></div>
+<div><h3>Vancouver to Chilliwack</h3><p>SkyTrain to Lougheed Town Centre, then the 66 Fraser Valley Express, about 90 minutes to downtown Chilliwack. Rider Express lists a direct airport coach at about 2h 10m.</p></div></div></section>
+
+<section id="dates"><div><h2>Dates from 7,600 km apart</h2><p class="mut">No quizzes, no "watch party" apps.</p></div>
+<div id="pick"></div>
+<div class="seg" id="iseg"></div><div class="list" id="ilist"></div>
+<form class="row" id="iform"><label for="i-t" style="flex:3 1 220px">Your own idea<input id="i-t" maxlength="90" required></label><button class="go">Add it</button></form></section>
+
+<section id="london" class="p"></section>
+<section id="chilliwack" class="y"></section>
+<section style="background:#17120f;color:#fff;padding-block:28px"><p class="sm">Small venues move and close, so check before you travel. Places marked "2026 listings" turned up in listings or press this year. The rest come from general knowledge and need a quick look first.</p></section>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="tform"><h2 id="dt">Next time together</h2>
+<label for="t-dir">Who travels<select id="t-dir"><option value="AB">London goes to Chilliwack</option><option value="BA">Chilliwack comes to London</option><option value="X">You meet somewhere else</option></select></label>
+<label for="t-date">Day you meet<input type="date" id="t-date" required></label>
+<div class="grid4" style="margin:0"><label for="t-time">Landing time<input type="time" id="t-time" value="12:00"></label><label for="t-n">Nights together<input type="number" id="t-n" min="1" max="180" value="10"></label></div>
+<label for="t-last">Last day you were together<input type="date" id="t-last"></label>
+<label for="t-ok">Status<select id="t-ok"><option value="p">Pencilled in</option><option value="b">Flights booked</option></select></label>
+<div class="row"><button class="go">Save</button><button type="button" id="tclose">Cancel</button><button type="button" class="link" id="tdel">Remove visit</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),H=36e5,D=864e5,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+pad=n=>String(n).padStart(2,'0'),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* Clocks. BC stopped changing its clocks in March 2026 and stays at UTC-7. Browsers may not know, so it is worked out here. */
+const lastSun=(y,m)=>{const d=new Date(Date.UTC(y,m+1,0,1));d.setUTCDate(d.getUTCDate()-d.getUTCDay());return +d},
+off=(p,t)=>{if(p==='b')return -7;const y=new Date(t).getUTCFullYear();return t>=lastSun(y,2)&&t<lastSun(y,9)?1:0},
+loc=(p,t)=>new Date(t+off(p,t)*H),hm=d=>pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()),
+iso=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()),
+toMs=(p,s,h='00:00')=>{const n=Date.parse(s+'T'+h+':00Z');return n-off(p,n)*H},
+nice=s=>{const d=new Date(s+'T00:00Z');return DN[d.getUTCDay()]+' '+d.getUTCDate()+' '+MN[d.getUTCMonth()]},
+addD=(s,n)=>iso(new Date(Date.parse(s+'T00:00Z')+n*D)),today=()=>iso(loc('a',Date.now())),valid=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+
+/* Store: one shared collection, or this browser when sharing isn't available */
+let S={},db=null,ready=false,undoFn=null,tt;
+const LS='overlap-v1',ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const say=(m,u)=>{$('toast').firstChild.textContent=m;const b=$('toast').lastChild;b.hidden=!u;undoFn=u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?7000:3500)};
+$('toast').lastChild.onclick=()=>{undoFn?.();$('toast').hidden=true};
+const Q={},status=m=>$('save').textContent=m;
+function put(id,v){
+ if(!ready){say('Still loading your saved things. Try again in a moment.');return false}
+ const had=S[id];S={...S};if(v===null)delete S[id];else S[id]=v;draw();
+ if(!db){ls(LS,S);return true}
+ Q[id]=(Q[id]||Promise.resolve()).then(()=>{const r=db.doc('overlap/'+id);return v===null?r.delete():r.set(v)}).catch(e=>{
+  S={...S};if(had===undefined)delete S[id];else S[id]=had;draw();say(e.code==='invalid_argument'?"You can look but not save. Ask the owner to make you an editor.":"That didn't save. Try again.")});
+ return true}
+(async()=>{let d=null;try{d=await window.claude?.use?.('db')}catch{}
+ if(!d){S=ls(LS)||{};ready=true;status('Saved in this browser only');draw(true);return}
+ db=d;const slow=setTimeout(()=>{if(!ready)status("Can't reach saved data yet")},10000);
+ d.collection('overlap').limit(1000).onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());S=n;if(!s.metadata.fromCache){ready=true;clearTimeout(slow);status('Shared')}draw(true);maybe()},
+ ()=>{clearTimeout(slow);status('Saved data unavailable. Reload to retry.')})})();
+
+/* Hero */
+$('trees').innerHTML=[[628,120],[668,90],[712,140],[756,100],[800,126],[868,96],[925,130],[985,104],[1040,140],[1100,110],[1160,134]].map(([x,h])=>`<path d="M${x} ${560-h}l${h*.16} ${h*.36}h-${h*.07}l${h*.13} ${h*.3}h-${h*.08}l${h*.12} ${h*.4}h-${h*.52}l${h*.12} -${h*.4}h-${h*.08}l${h*.13} -${h*.3}h-${h*.07}z"/>`).join('');
+const trip=()=>S.trip&&valid(S.trip.date)?S.trip:null,meet=t=>toMs(t.dir==='AB'?'b':'a',t.date,/^\d\d:\d\d$/.test(t.time)?t.time:'12:00');
+const cond=(p,t)=>({s:'probably asleep',w:'at work',f:'free'})[state(p,t)];
+function hero(){const now=Date.now();
+ for(const p of'ab'){const d=loc(p,now),e=$('c'+p);e.firstChild.textContent=hm(d);e.lastChild.textContent=(p==='a'?'London':'Chilliwack')+', '+cond(p,now)}
+ const t=trip(),big=$('count').firstChild,lab=$('count').lastChild;let prog=.08;
+ if(!t){big.textContent='?';lab.textContent='days until you meet';$('tripline').textContent='No visit booked yet. Pick a date, even a pencilled one.';$('tripbtn').textContent='Set the day'}
+ else{const m=meet(t),left=m-now,end=m+(+t.nights||0)*D,s=valid(t.last)?toMs('a',t.last):m-120*D;prog=Math.min(1,Math.max(.03,(now-s)/(m-s||1)));
+  if(left>0){const d=Math.floor(left/D),h=Math.floor(left%D/H),mi=Math.floor(left%H/6e4);big.textContent=d||h+'h';lab.textContent=d?`day${d>1?'s':''}, ${h} h ${mi} min`:`${mi} min to go`}
+  else if(now<end){big.textContent='Now';lab.textContent='Together. Put the phone down.';prog=1}
+  else{big.textContent='Next?';lab.textContent='Time to pick another day';prog=.03}
+  $('tripline').textContent=(t.dir==='AB'?'London goes to Chilliwack':t.dir==='BA'?'Chilliwack comes to London':'Meeting somewhere else')+', '+nice(t.date)+' '+t.date.slice(0,4)+', '+(+t.nights||1)+' nights. '+(t.ok==='b'?'Flights booked.':'Pencilled in.');$('tripbtn').textContent='Change'}
+ const x=(1-prog)*118;['d1','d2'].forEach(i=>$(i).style.transform=`translateX(${-x}px)`);['d3','d4'].forEach(i=>$(i).style.transform=`translateX(${x}px)`)}
+$('tripbtn').onclick=()=>{const t=trip()||{};if(t.date){$('t-dir').value=t.dir;$('t-date').value=t.date;$('t-time').value=t.time;$('t-n').value=t.nights;$('t-last').value=t.last||'';$('t-ok').value=t.ok}$('tdel').hidden=!t.date;$('dlg').showModal()};
+$('tclose').onclick=()=>$('dlg').close();
+$('tdel').onclick=()=>{const o=S.trip;if(put('trip',null)){$('dlg').close();say('Visit removed',()=>put('trip',o))}};
+$('tform').onsubmit=e=>{e.preventDefault();const last=$('t-last').value,date=$('t-date').value;if(last&&last>=date)return say('The last day together has to be before the next one.');
+ if(put('trip',{dir:$('t-dir').value,date,time:$('t-time').value||'12:00',nights:+$('t-n').value||1,last,ok:$('t-ok').value})){$('dlg').close();fset.b=date;buy()}};
+
+/* This week */
+const WK=[['call','One long call','phones down after'],['date','One proper date','pick one below'],['post','Something in the post','a drawing counts'],['visit','Look at the next visit','dates or fares'],['dull','One boring errand together','on speaker']];
+const wkId=()=>{const d=loc('a',Date.now()),k=new Date(+d-((d.getUTCDay()+6)%7)*D);return'week-'+iso(k)};
+$('wk').innerHTML=WK.map(w=>`<button data-w="${w[0]}" aria-pressed="false"><span>${w[1]}</span><small>${w[2]}</small></button>`).join('');
+$('wk').onclick=e=>{const b=e.target.closest('button');if(b){const id=wkId(),v={...S[id]};v[b.dataset.w]=!v[b.dataset.w];put(id,v)}};
+
+/* Calls */
+const DEF={a:{wake:'07:30',sleep:'23:30',ws:'09:30',we:'17:30',lunch:'13:00',days:[1,2,3,4,5]},b:{wake:'07:30',sleep:'23:00',ws:'09:00',we:'17:00',lunch:'12:00',days:[1,2,3,4,5]}};
+const hrs=p=>({...DEF[p],...S['hours-'+p]}),mn=s=>+s.slice(0,2)*60+ +s.slice(3),within=(m,a,b)=>a===b?false:a<b?m>=a&&m<b:m>=a||m<b;
+function state(p,t){const h=hrs(p),d=loc(p,t),m=d.getUTCHours()*60+d.getUTCMinutes(),a=mn(h.ws),b=mn(h.we);
+ if(!within(m,mn(h.wake),mn(h.sleep)))return's';const day=a>b&&m<b?(d.getUTCDay()+6)%7:d.getUTCDay(),l=mn(h.lunch);
+ return h.days.includes(day)&&within(m,a,b)&&!(m>=l&&m<l+60)?'w':'f'}
+function runs(start,n,f){const o=[];let s=null;for(let i=0;i<=n;i++){const on=i<n&&f(start+i*9e5);if(on&&s===null)s=i;if(!on&&s!==null){o.push([start+s*9e5,start+i*9e5]);s=null}}return o}
+const both=t=>state('a',t)==='f'&&state('b',t)==='f',dur=ms=>{const m=ms/6e4;return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+let planned=null;
+function calls(){const now=Date.now(),g=off('a',now)+7,y=new Date(now).getUTCFullYear();let ch=[lastSun(y,2),lastSun(y,9),lastSun(y+1,2)].find(x=>x>now);
+ $('gap').textContent=`Chilliwack is ${g} hours behind London. That becomes ${g===7?8:7} on ${nice(iso(new Date(ch)))} ${new Date(ch).getUTCFullYear()}. BC stopped changing its clocks in 2026, so older phones and apps can be an hour out in winter.`;
+ const q=Math.ceil(now/9e5)*9e5,up=runs(q,7*96,both).filter(r=>r[1]-r[0]>=18e5),n=planned=up[0];
+ const tm=(p,r)=>hm(loc(p,r[0]))+' to '+hm(loc(p,r[1])),dy=(p,t)=>{const s=iso(loc(p,t));return s===iso(loc(p,now))?'Today':nice(s)};
+ $('next').innerHTML=n?['a','b'].map(p=>`<div><b>${p==='a'?'London':'Chilliwack'}, ${dy(p,n[0])}</b><div class="big">${tm(p,n)}</div>${p==='a'?'Next time you are both free':dur(n[1]-n[0])+' together'}</div>`).join(''):'<div><b>No shared free time in the next week</b></div><div>Try moving a lunch break or a bedtime below.</div>';
+ $('copycall').disabled=!n;$('gcal').hidden=!n;
+ if(n){const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');$('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text=Our+call&dates='+z(n[0])+'/'+z(Math.min(n[1],n[0]+2*H))}
+ const t0=toMs('a',today()),ax=p=>[0,6,12,18,24].map(h=>`<span style="left:${h/.24}%">${p==='a'?pad(h%24):pad(loc('b',t0+h*H).getUTCHours())}:00</span>`).join('');
+ $('axa').innerHTML=ax('a');$('axb').innerHTML=ax('b');
+ $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const ds=addD(today(),i),s=toMs('a',ds),seg=(f,c)=>runs(s,96,f).map(r=>`<i class="${c}" style="left:${(r[0]-s)/D*100}%;width:${(r[1]-r[0])/D*100}%"></i>`).join(''),b=runs(s,96,both).filter(r=>r[1]-r[0]>=18e5);
+  return`<div class="day"><b>${i?nice(ds).slice(0,6):'Today'}</b><div class="bar">${seg(t=>state('a',t)==='f','a')}${seg(t=>state('b',t)==='f','b')}${seg(both,'o')}${i?'':`<u style="left:${(now-s)/D*100}%"></u>`}</div><div class="when">${b.length?b.map(r=>`<b>${tm('a',r)}</b> London, ${tm('b',r)} Chilliwack`).join('<br>'):'No shared free time'}</div></div>`}).join('')}
+$('copycall').onclick=async()=>{const n=planned,f=p=>`${nice(iso(loc(p,n[0])))} ${hm(loc(p,n[0]))}`,s=`Call? ${f('a')} London, ${f('b')} Chilliwack.`;try{await navigator.clipboard.writeText(s);say('Copied. Paste it to them.')}catch{say(s)}};
+function hours(){if($('hours').contains(document.activeElement)&&document.activeElement.type==='time')return;
+ $('hours').innerHTML=['a','b'].map(p=>{const h=hrs(p),f=(k,l)=>`<label for="h-${p}-${k}">${l}<input data-live type="time" id="h-${p}-${k}" data-p="${p}" data-k="${k}" value="${esc(h[k])}"></label>`;
+ return`<div><h3>${p==='a'?'London':'Chilliwack'}</h3><div class="grid4">${f('wake','Up')}${f('sleep','Asleep')}${f('ws','Work starts')}${f('we','Work ends')}${f('lunch','Lunch hour')}</div><b class="sm">Working days</b><div class="dow">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-p="${p}" data-d="${d}" aria-label="${DN[d]}" aria-pressed="${h.days.includes(d)}">${DN[d][0]}</button>`).join('')}</div></div>`}).join('')}
+$('hours').onchange=e=>{const{p,k}=e.target.dataset;if(k&&/^\d\d:\d\d/.test(e.target.value))put('hours-'+p,{...hrs(p),[k]:e.target.value.slice(0,5)})};
+$('hours').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const{p}=b.dataset,d=+b.dataset.d,h=hrs(p);put('hours-'+p,{...h,days:h.days.includes(d)?h.days.filter(x=>x!==d):[...h.days,d]});hours();$('hours').querySelector(`[data-p=${p}][data-d="${d}"]`).focus()};
+
+/* Flights */
+const fset={from:addD(today(),1),days:7,ret:0,stop:'1',b:'',...ls('overlap-f')};if(!valid(fset.from)||fset.from<today())fset.from=addD(today(),1);
+const R={a:['LON','YVR','GBP','£'],b:['YVR','LON','CAD','C$']},fid=p=>`fare-${p}-${fset.ret}-${fset.stop}`;
+let busy=false;
+const glink=(p,d)=>'https://www.google.com/travel/flights?q='+encodeURIComponent(`Flights from ${p==='a'?'London':'YVR'} to ${p==='a'?'YVR':'London UK'} on ${d}${+fset.ret?' through '+addD(d,+fset.ret):' one way'}${fset.stop==='0'?' nonstop':''}`);
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+function fares(){let last=0;
+ for(const p of'ab'){const doc=S[fid(p)]?.days||{},ds=[...Array(+fset.days)].map((_,i)=>addD(fset.from,i)),pr=ds.map(d=>doc[d]?.price).filter(x=>x>0),lo=Math.min(...pr);
+  $('f'+p).innerHTML=ds.map(d=>{const f=doc[d];if(f)last=Math.max(last,f.at||0);const ch=f?.was&&f.price?f.price-f.was:0,ok=/^https:\/\//.test(f?.url||'');
+   return`<div class="fare${f?.price===lo&&pr.length>1?' low':''}"><b>${nice(d)}</b><div>${f?.price?`<b class="big">${R[p][3]}${Math.round(f.price).toLocaleString('en-GB')}</b><div class="sm mut">${esc([f.info,ch?(ch<0?'down ':'up ')+R[p][3]+Math.abs(Math.round(ch)):''].filter(Boolean).join(', '))}</div>`:f?.none?'<span class="mut">Nothing found</span>':'<span class="mut">Not checked yet</span>'}</div><a href="${esc(ok?f.url:glink(p,d))}" target="_blank" rel="noopener">${ok?'Book':'Search'}</a></div>`}).join('')}
+ if(!busy)$('fstat').textContent=last?`Live fares last checked ${ago(last)}. Red is the cheapest day in view, from journeys under 20 hours. Basic fares often leave out bags, and some mix airlines, so check the connection is protected.`:'Every day links to a live Google Flights search. Get live fares fills the prices in here, using the free Kiwi.com connector.'}
+for(const[k,i]of[['from','f-from'],['days','f-days'],['ret','f-ret'],['stop','f-stop']]){$(i).value=fset[k];$(i).onchange=()=>{if(k==='from'&&!valid($(i).value))return;fset[k]=$(i).value;ls('overlap-f',fset);fares()}}
+/* Live fares: Kiwi.com connector, tool search-flight, one call per day and direction */
+const dmy=d=>d.split('-').reverse().join('/'),
+WHY={server_not_connected:"Kiwi.com isn't connected yet. Add it in claude.ai under Settings, Connectors, then try again. The Search links work without it.",needs_reauth:'Reconnect Kiwi.com in claude.ai under Settings, Connectors.',selection_required:'You have two Kiwi.com connectors. Choose one when Claude asks, then try again.',approval_required:'Allow Kiwi.com when Claude asks, then try again.',not_in_manifest:'Kiwi.com is turned off for this page. Allow it, then try again.',consent_required:'Allow Kiwi.com when Claude asks, then try again.',blocked_by_policy:"Kiwi.com isn't available on this account. The Search links still work.",server_unavailable:'Kiwi.com is not answering. Try again in a few minutes.'};
+const slim=(r,p,d)=>{const x=r?.payload,c=Array.isArray(x?.itineraries)?x.itineraries.filter(i=>i.price>0&&i.outbound?.departureTime?.slice(0,10)===d).sort((m,n)=>m.price-n.price||m.totalDurationSeconds-n.totalDurationSeconds)[0]:undefined;
+ if(!x||x.error||!Array.isArray(x.itineraries))throw{code:'tool_error'};if(!c)return{none:1,at:Date.now()};
+ const o=c.outbound,h=Math.floor(o.durationSeconds/3600),m=Math.round(o.durationSeconds%3600/60);
+ return{price:c.price,at:Date.now(),url:String(c.bookingUrl||''),info:[...new Set((o.segments||[]).map(g=>g.carrierName))].join(' + ')+', '+(o.stops?o.stops+(o.stops>1?' stops':' stop'):'direct')+', '+h+'h'+(m?' '+m+'m':'')}};
+async function live(){if(busy)return;if(!ready)return say('Still loading. Try again in a moment.');busy=true;$('fgo').disabled=true;$('fstat').textContent='Connecting to Kiwi.com...';
+ let msg='';try{const mcp=await window.claude?.use?.('mcp');if(!mcp)throw{code:'none'};
+  const cfg={...fset},jobs=[],got={a:{},b:{}};for(let i=0;i<+cfg.days;i++)for(const p of'ab')jobs.push([p,addD(cfg.from,i)]);
+  const tot=jobs.length;let done=0,bad=0,stop=null;
+  const one=async([p,d])=>{const q={flyFrom:R[p][0],flyTo:R[p][1],departureDate:dmy(d),currency:R[p][2],adults:1,max_fly_duration:20};if(+cfg.ret)q.returnDate=dmy(addD(d,+cfg.ret));if(cfg.stop!=='any')q.max_sector_stopovers=+cfg.stop;
+   for(let n=0;;n++)try{got[p][d]=slim(await mcp.callTool('Kiwi.com','search-flight',q),p,d);break}catch(e){if(e.retryable&&!n){await new Promise(r=>setTimeout(r,e.retryAfterMs||900+Math.random()*900));continue}bad++;if(WHY[e.code]&&e.code!=='server_unavailable')stop=e;else if(e.code==='held_export'||e.code==='not_granted'||e.code==='capability_disabled')stop={code:'none'};break}
+   $('fstat').textContent=`Checking fares, ${++done} of ${tot}`};
+  await one(jobs.shift()); /* first call alone, so permission is asked once */
+  if(!stop)await Promise.all([0,1,2].map(async()=>{while(jobs.length&&!stop)await one(jobs.shift())}));
+  let n=0;for(const p of'ab'){const id=`fare-${p}-${cfg.ret}-${cfg.stop}`,old=S[id]?.days||{},days={};for(const d in old)if(d>=today())days[d]=old[d];
+   for(const d in got[p]){const g=got[p][d],w=old[d];n++;days[d]=g.price&&w?.price?{...g,was:Math.abs(w.price-g.price)>=1?w.price:w.was??0}:g}
+   if(Object.keys(got[p]).length)put(id,{days})}
+  if(stop&&!n)throw stop;if(n)ls('overlap-kiwi',1);if(bad)msg=n?`${bad} of ${tot} checks failed. Try again to fill the gaps.`:WHY.server_unavailable}
+ catch(e){msg=WHY[e.code]||"Live fares only work when you open this page signed in to Claude, with the Kiwi.com connector added. The Search links work anywhere."}
+ busy=false;$('fgo').disabled=false;fares();if(msg)$('fstat').textContent=msg}
+$('fgo').onclick=live;
+/* Refresh by itself on opening, once this browser has used the connector and the fares are over six hours old */
+let auto=false;const maybe=()=>{if(auto||!ready||!db)return;auto=true;const v=Object.values(S[fid('a')]?.days||{}).map(x=>x.at||0);if(ls('overlap-kiwi')&&(!v.length||Date.now()-Math.max(...v)>6*H))live()};
+
+/* When to buy */
+$('mon').innerHTML=MN.map((m,i)=>{const v=[1,2,3,4,4,6,8,8,5,2,1,7][i];return`<div class="${v<3?'c':''}"><i style="height:${14+v*12}px"></i><span class="l">${m}</span></div>`}).join('');
+function buy(){const t=trip(),d=valid(fset.b)?fset.b:t&&t.date>today()?t.date:addD(today(),120);if(document.activeElement!==$('b-date'))$('b-date').value=d;
+ const n=Date.parse(today()),f=Date.parse(d),tot=(f-n)/D;if(tot<=0){$('btext').textContent='Pick a day in the future.';$('tl').innerHTML='';return}
+ const o=addD(d,-126),c=addD(d,-42),l=Math.max(0,(Date.parse(o)-n)/D/tot*100),r=Math.max(0,(Date.parse(c)-n)/D/tot*100),td=today();
+ $('btext').innerHTML=td<o?`Hold off. Start watching around <b>${nice(o)}</b> and buy by <b>${nice(c)}</b>.`:td<=c?`You're in the window now. Buy when a fare looks good, and by <b>${nice(c)}</b>.`:`You're inside six weeks, when fares usually climb. Take the first one you can live with, and try midweek days.`;
+ $('tl').innerHTML=r>0?`<i style="left:${l}%;width:${r-l}%"></i>${r-l>22?`<span style="left:${l}%">Buy here</span>`:''}`:''}
+$('b-date').onchange=()=>{fset.b=$('b-date').value;ls('overlap-f',fset);buy()};
+
+/* Dates apart: id, title, text, kind, time */
+const IDEAS=[['film','Shoot the same roll twice','One of you shoots a roll of 35mm, rewinds it and posts it. The other shoots straight over the top. Develop it and see who landed on what.','Make','Slow burn'],
+['sleeve','Records by the sleeve','Both buy a cheap record on cover alone, under £10 or $15. Post it. First listen happens on a call, no skipping.','Make','Slow burn'],
+['zine','Eight-page zine','One sheet of A4 each, folded into eight. Same theme, one hour, no showing until the end. Swap scans, print both.','Make','1 hour'],
+['song','Song in halves','Send a voice memo of any noise. They add to it and send it back. Stop at ten passes and name it.','Make','All week'],
+['draw','Blind portraits','Draw each other for five minutes without looking at the paper. Winner is the worst one. Frame it.','Make','20 min'],
+['mix','Pirate radio','Each record a 30-minute show with talking between the songs. Swap and listen on the same walk.','Make','Evening'],
+['tattoo','Flash sheet','Design six bad tattoos for each other. Print one on temporary tattoo paper and wear it until the next call.','Make','1 hour'],
+['sun','Sunset meets sunrise','Around Christmas and New Year, the sun sets in London almost as it comes up in Chilliwack, at about 4pm and 9am. Watch both on one call.','Out','20 min'],
+['walk','Walk without talking','Earphones in, both walking, nobody speaks for twenty minutes. Canal at one end, river at the other.','Out','30 min'],
+['cinema','Same film, two cinemas','Pick something playing at Peckhamplex and near Chilliwack in the same week. Go alone, no texting, voice notes on the way home.','Out','Evening'],
+['thrift','Dress me','You get £15 or $25 in a charity shop and they direct over video. You wear it out that day.','Out','1 hour'],
+['detour','Directions by dice','One walks, the other rolls: odd is left, even is right. Ten turns, then find the best thing on that street.','Out','40 min'],
+['swapmeal','Breakfast for dinner','Cook the same plate at the same time. For one it is breakfast, for the other dinner.','Stay in','1 hour'],
+['shop','Corner shop menu','They name five things from your nearest corner shop. You have to make dinner from them.','Stay in','1 hour'],
+['dub','Terrible dubbing','Mute an old film and voice it live. One does the men and animals, the other does everyone else.','Stay in','1 hour'],
+['margin','One book, two pens','Post one secondhand paperback back and forth, writing in the margins. Different ink each.','Stay in','Slow burn'],
+['street','Show me your old streets','Open Street View and walk each other from your first home to school, including the shortcut.','Stay in','40 min'],
+['nothing','Do nothing, together','Leave the call on while one of you works and the other cooks. No need to entertain anyone.','Stay in','As long as you like']];
+let ik='All',pi=Math.floor(Date.now()/D)%IDEAS.length;
+const ideas=()=>[...IDEAS,...Object.keys(S).filter(k=>k.startsWith('idea-')).map(k=>[k,S[k].t,'','Yours','',1])],isDone=i=>!!S['tick-'+i];
+const tick=(id,n)=>`<button class="tick" data-tick="${esc(id)}" aria-pressed="${isDone(id)}" aria-label="Done: ${esc(n)}">${isDone(id)?'✓':''}</button>`;
+function pick(){const a=ideas(),i=a[pi%a.length];$('pick').innerHTML=`<b>Tonight's suggestion</b><div class="big">${esc(i[1])}</div><p>${esc(i[2])}</p><p class="mut sm">${esc([i[3],i[4]].filter(Boolean).join(', '))}</p><div class="row"><button class="go" id="another">Another one</button><button id="sendit">Copy to send</button></div>`;
+ $('another').onclick=()=>{const n=ideas().length;let j;do j=Math.floor(Math.random()*n);while(n>1&&j===pi);pi=j;pick();$('another').focus()};
+ $('sendit').onclick=async()=>{const s=`Date idea: ${i[1]}. ${i[2]}`;try{await navigator.clipboard.writeText(s);say('Copied. Paste it to them.')}catch{say('Copying is blocked here.')}}}
+function idea(){const ks=['All','Make','Out','Stay in','Yours','Done'];$('iseg').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===ik}">${k}</button>`).join('');
+ $('ilist').innerHTML=ideas().filter(i=>ik==='All'||(ik==='Done'?isDone(i[0]):i[3]===ik)).map(i=>`<div class="it${isDone(i[0])?' done':''}"><h3>${esc(i[1])}</h3>${tick(i[0],i[1])}${i[2]?`<p>${esc(i[2])}</p>`:''}<div class="foot"><span>${esc([i[3],i[4]].filter(Boolean).join(', '))}</span>${i[5]?`<button class="link" data-del="${esc(i[0])}">Delete</button>`:''}</div></div>`).join('')||'<p>Nothing here yet.</p>'}
+$('iseg').onclick=e=>{const k=e.target.dataset.k;if(k){ik=k;idea();$('iseg').querySelector(`[data-k="${k}"]`).focus()}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$('iform').onsubmit=e=>{e.preventDefault();const t=$('i-t').value.trim();if(t&&put('idea-'+uid(),{t})){e.target.reset();say('Added')}};
+
+/* Places: id, name, area, note, kind, seen in 2026 listings */
+const PL={london:{h:'London, minus the queues',t:'For when Chilliwack comes over.',c:'London',k:['Music','Film & art','Outside','Rummage'],i:[
+['oto','Cafe Oto','Dalston','Experimental and improvised music most nights, a plain café by day, and a shop full of records you will not see elsewhere.','Music',1],
+['windmill','The Windmill','Brixton','Small, scruffy pub venue where half of south London\'s guitar bands started.','Music',1],
+['moth','MOTH Club','Hackney','Gold glitter ceiling in an old servicemen\'s club. Look for the Deptford Northern Soul Club nights.','Music',1],
+['pie','Matchstick Piehouse','Deptford','Railway arch with gigs, theatre and oddities, run as a community space.','Music'],
+['plex','Peckhamplex','Peckham','Independent cinema, £6.99 a ticket all day in this year\'s listings.','Film & art',1],
+['horse','The Horse Hospital','Bloomsbury','Arts space in a real former horse hospital. Go in by the ramp.','Film & art'],
+['close','Close-Up Film Centre','Shoreditch','Tiny cinema and film library with a coffee bar.','Film & art'],
+['wynd','Viktor Wynd Museum of Curiosities','Mare Street','A basement of dead things and strange things, with a bar on top.','Film & art'],
+['neon','God\'s Own Junkyard','Walthamstow','Warehouse of salvaged neon on an industrial estate. Weekends are the safe bet.','Film & art'],
+['nun','Nunhead Cemetery','Nunhead','The overgrown one people forget. There is a framed view of St Paul\'s through the trees.','Outside'],
+['wet','Walthamstow Wetlands','Tottenham Hale','Working reservoirs, herons and big sky, ten minutes from the tube.','Outside'],
+['cross','Crossness Pumping Station','Abbey Wood','Painted Victorian ironwork built for sewage. Open on selected days only.','Outside'],
+['fore','Low tide at Rotherhithe','Rotherhithe','Walk the foreshore and look, but do not pick things up without a permit. Then the Mayflower or a pint nearby.','Outside'],
+['dept','Deptford Market','Deptford','House-clearance junk piled on the ground. Wednesday, Friday, Saturday, early.','Rummage'],
+['barge','Word on the Water','King\'s Cross','Secondhand bookshop on a barge, with a stove in winter.','Rummage'],
+['rye','Rye Lane, end to end','Peckham','Plantain, wigs, reggae and phone cases. Finish up at the arcades and Copeland Park.','Rummage']]},
+chilliwack:{h:'Chilliwack, and into Vancouver',t:'For when London goes over.',c:'BC',k:['Chilliwack','Outside','Vancouver'],i:[
+['book','The Book Man','Wellington Ave','Huge used bookshop downtown, known for its cats. Give it two hours.','Chilliwack'],
+['1881','District 1881','Downtown','A handful of rebuilt lanes with small food places and shops. Best at night.','Chilliwack',1],
+['flash','Flashback Brewery','Downtown','Beer in a mid-century brick building that used to be a Safeway. Live music now and then.','Chilliwack'],
+['smoke','Smoking Gun Coffee','Downtown','Roasts on site. Good first stop with jet lag.','Chilliwack'],
+['wax','Chilliwax Records','Chilliwack','The local record shop. Ring first, details online are thin.','Chilliwack'],
+['cfs','Chilliwack Film Society','Downtown','Has a lease on a downtown space, with screenings planned from spring 2027.','Chilliwack',1],
+['lind','Lindeman Lake','Chilliwack Lake Rd','Short, steep hike to a lake that looks fake. The park gate shuts October to May, so expect a longer walk and snow. No phone signal.','Outside',1],
+['tea','Teapot Hill','Cultus Lake','Easy 5 km loop where strangers leave teapots in the trees. Bring one.','Outside'],
+['ved','Vedder River at dusk','Vedder','Flat trail, eagles in late autumn, fishermen who will tell you everything.','Outside'],
+['cheam','Cheam Lake Wetlands','Popkum','Boardwalk over a drained quarry lake that nature took back, under Mount Cheam.','Outside'],
+['nept','Neptoon Records','Main St','Vancouver\'s oldest independent record shop.','Vancouver',1],
+['audio','Audiopile','Commercial Dr','Deep racks for metal, noise, punk and reissues. Eat on the Drive after.','Vancouver',1],
+['gate','Red Gate Arts Society','1965 Main St','Artist-run venue that keeps surviving evictions. Punk, performance, a print shop and a gallery.','Vancouver',1],
+['green','Green Auto','East Van','Shows in a former auto-body shop. Check their posts for the next date.','Vancouver',1],
+['rio','Rio Theatre','Commercial-Broadway','Late-night cult films on Fridays, with a bar.','Vancouver'],
+['iona','Iona Jetty','Richmond','A 4 km walk straight out to sea on top of a pipe, next to the airport. Go on arrival or departure day.','Outside']]}};
+const pk={london:'All',chilliwack:'All'};
+for(const c in PL){const P=PL[c],s=$(c);s.innerHTML=`<div><h2>${P.h}</h2><p>${P.t}</p></div><div class="seg"></div><div class="list"></div><form class="row"><label for="p-${c}-n" style="flex:2 1 180px">Add a place<input id="p-${c}-n" maxlength="80" required></label><label for="p-${c}-w" style="flex:3 1 200px">Why<input id="p-${c}-w" maxlength="200"></label><button class="go">Add it</button></form>`;
+ s.querySelector('.seg').onclick=e=>{const k=e.target.dataset.k;if(k){pk[c]=k;place(c);s.querySelector(`[data-k="${k}"]`).focus()}};
+ s.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$(`p-${c}-n`).value.trim();if(n&&put('place-'+uid(),{c,n,w:$(`p-${c}-w`).value.trim()})){e.target.reset();say('Added')}}}
+function place(c){const P=PL[c],s=$(c),all=[...P.i.filter(i=>!S['hide-'+i[0]]),...Object.keys(S).filter(k=>k.startsWith('place-')&&S[k].c===c).map(k=>[k,S[k].n,'',S[k].w,'Yours',0,1])],k=pk[c];
+ s.querySelector('.seg').innerHTML=['All',...P.k,'Yours','Done'].map(x=>`<button data-k="${esc(x)}" aria-pressed="${x===k}">${esc(x)}</button>`).join('');
+ s.querySelector('.list').innerHTML=all.filter(i=>k==='All'||(k==='Done'?isDone(i[0]):i[4]===k)).map(i=>`<div class="it${isDone(i[0])?' done':''}"><h3>${esc(i[1])}</h3>${tick(i[0],i[1])}${i[3]?`<p>${esc(i[3])}</p>`:''}<div class="foot"><span>${esc([i[2],i[5]?'2026 listings':i[6]?'added by you':''].filter(Boolean).join(', '))}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i[1]+' '+i[2]+' '+P.c)}" target="_blank" rel="noopener">Map</a><button class="link" data-${i[6]?'del':'hide'}="${esc(i[0])}">Remove</button></div></div>`).join('')||'<p>Nothing here yet.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tick],[data-del],[data-hide]');if(!b)return;const{tick:t,del,hide}=b.dataset;
+ if(t){put('tick-'+t,isDone(t)?null:{at:Date.now()});document.querySelector(`[data-tick="${t}"]`)?.focus()}
+ else if(del){const o=S[del];if(put(del,null))say('Removed',()=>put(del,o))}
+ else if(put('hide-'+hide,{at:Date.now()}))say('Removed',()=>put('hide-'+hide,null))});
+
+function draw(first){hero();const w=S[wkId()]||{};document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',!!w[b.dataset.w]));calls();if(first)hours();fares();buy();idea();place('london');place('chilliwack')}
+draw(true);pick();setInterval(()=>{hero();calls()},30000);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),F=[...document.querySelectorAll('form input,form select')].filter(e=>e.id),was=Object.fromEntries(F.map(e=>[e.id,e.value]));
+h?.snapshot(()=>({v:Object.fromEntries(F.filter(e=>e.value!==was[e.id]).map(e=>[e.id,e.value])),o:$('dlg').open}));h?.ready(d=>{if(!d?.v)return;if(d.o)$('tripbtn').click();for(const i in d.v)if($(i))$(i).value=d.v[i]})</script>
+</body></html>
