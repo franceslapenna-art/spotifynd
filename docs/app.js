@@ -1,5 +1,22 @@
-import { resolveSong, searchSongs, popularSongs, PLATFORMS, UserError } from './resolve.js?v=4';
-import { webFetch, compareCovers } from './browser.js?v=4';
+import { resolveSong, searchSongs, popularSongs, PLATFORMS, UserError } from './resolve.js?v=5';
+import { webFetch, compareCovers } from './browser.js?v=5';
+
+// Phones keep an old copy of the page for a while. If a newer one is out, load it under a fresh address.
+const VERSION = '5';
+async function update() {
+  try {
+    const now = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
+    const at = new URL(location.href);
+    if (!/^\d+$/.test(now) || now === VERSION || at.searchParams.get('u') === now) return;
+    if (document.body.classList.contains('home') && !document.getElementById('q').value) {
+      at.searchParams.set('u', now);
+      location.replace(at);
+    }
+  } catch { /* offline: keep what we have */ }
+}
+update();
+addEventListener('pageshow', (e) => { if (e.persisted) update(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
 
 const $ = (id) => document.getElementById(id);
 const country = (navigator.language.match(/-([A-Z]{2})\b/) ?? [])[1] ?? 'US';

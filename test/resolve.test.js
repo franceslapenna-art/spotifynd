@@ -37,6 +37,8 @@ test('short Spotify links work when Spotify names the song, and explain when not
 test('every file asks for the same version, so an update never mixes old and new', async () => {
   const text = (await Promise.all(['index.html', 'app.js'].map((f) => readFile(new URL(`../docs/${f}`, import.meta.url), 'utf8')))).join('');
   const v = [...text.matchAll(/(?:app|resolve|browser|style)\.(?:js|css)(\?v=\d+)?/g)].map((m) => m[1]);
+  const file = (await readFile(new URL('../docs/version.txt', import.meta.url), 'utf8')).trim();
+  assert.equal(v[0], `?v=${file}`); assert.ok(text.includes(`const VERSION = '${file}'`));
   assert.ok(v.length >= 4 && v[0] && new Set(v).size === 1, String(v));
 });
 test('asks when no cover matches, and uses the answer', async () => {
