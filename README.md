@@ -38,3 +38,15 @@ to the song on Apple Music and Deezer, and to a search on the others. Full songs
 player; no audio is downloaded or copied. It handles single songs, not albums or playlists.
 
 Tests: `npm test`
+
+## Overlap
+
+A planner for two people living between London and Chilliwack, BC. It is one page, `docs/overlap/index.html`,
+and appears at https://franceslapenna-art.github.io/spotifynd/overlap/ once it is on `main`.
+
+- **Sharing.** Without setup it saves in one browser. "Share it" walks one person through making a free
+  Firebase Realtime Database, then gives a private link for the other. The link holds the database address
+  and a random code; no names, code or address belong in this repository.
+- **Fares** come from Kiwi.com's open search service (`mcp.kiwi.com`), one request per day and direction.
+- **Clocks.** BC stopped changing its clocks in March 2026, so the page treats Chilliwack as UTC-7 all year.
+- The same file also runs as a Claude artifact, where it uses Claude's own storage and connectors.

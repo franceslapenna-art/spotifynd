@@ -7,9 +7,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const port = Number(process.env.PORT) || 3000;
 
 createServer(async (req, res) => {
-  const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
+  const name = new URL(req.url, 'http://localhost').pathname.slice(1).replace(/^(\w+\/)?$/, '$1index.html');
   try {
-    if (!/^[\w-]+\.\w+$/.test(name)) throw new Error('not a file of the app');
+    if (!/^(\w+\/)?[\w-]+\.\w+$/.test(name)) throw new Error('not a file of the app');
     const body = await readFile(new URL(`docs/${name}`, import.meta.url));
     res.writeHead(200, { 'content-type': TYPES[extname(name)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(body);
   } catch { res.writeHead(404).end('Not found'); }
