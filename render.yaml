@@ -1,0 +1,9 @@
+# Lets Render set the app up by itself: https://render.com/deploy?repo=https://github.com/franceslapenna-art/spotifynd
+services:
+  - type: web
+    name: passalong
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /

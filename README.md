@@ -39,8 +39,12 @@ It handles single songs, not albums or playlists.
 
 ## Put it online
 
-Any host that runs Node works: start command `node server.js`, no build step, and
-`YOUTUBE_API_KEY` as an environment variable. Once online over https, links from "Copy a link
-anyone can play" work for friends.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/franceslapenna-art/spotifynd)
+
+Tap the button, sign in with GitHub and confirm; `render.yaml` fills in the rest. For full songs found
+automatically, add `YOUTUBE_API_KEY` under Environment in Render afterwards.
+
+Any other host that runs Node works too: start command `node server.js`, no build step.
+Once it is online, links from "Copy a link anyone can play" work for friends.
 
 Tests: `npm test`
