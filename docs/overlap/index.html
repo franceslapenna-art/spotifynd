@@ -53,6 +53,11 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 #trip button:hover{background:#fff;color:var(--k)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);display:flex;overflow-x:auto;padding:0 max(8px,calc(4vw - 8px))}
 nav a{flex:none;padding:12px 12px;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.us{position:absolute;inset:132px 0 68px;display:grid;grid-template-columns:1fr 1fr}
+.us img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:68% 0;display:block}.us img+img{object-position:46% 20%}
+.with svg{display:none}.with #count{left:50%;right:auto;top:auto;bottom:84px;transform:translateX(-50%);width:176px;height:176px;border-radius:50%;background:#c81606;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 14px}
+.with #count .big{font-size:62px}.with #count span{font-size:15px;line-height:1.2}
+@media(max-width:680px){.us{inset:132px 0 100px}.with #count{bottom:112px;width:148px;height:148px}.with #count .big{font-size:48px}.with #count span{font-size:14px}}
 /* week */
 #wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:2px solid var(--line)}
 #wk button{border:0;border-right:2px solid var(--line);flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-height:104px;padding:12px;line-height:1.25}
@@ -145,6 +150,7 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 <h1>Overlap</h1><span id="save" role="status"></span>
 <div class="clk" id="ca"><b>--:--</b><span></span></div>
 <div class="clk" id="cb"><b>--:--</b><span></span></div>
+<div class="us" id="us" hidden></div>
 <div id="count" aria-live="off"><div class="big">?</div><span>days until you meet</span></div>
 <div id="trip"><span id="tripline">No visit booked yet. Pick a date, even a pencilled one.</span><span class="row"><button id="sharebtn" hidden>Send it</button><button id="tripbtn">Set the day</button></span></div>
 </div>
@@ -261,7 +267,7 @@ RULES='{\n  "rules": {\n    "rooms": {\n      "$code": {\n        ".read": "$cod
 function readRoom(h){const m=/#join=([a-z0-9.-]+)~([\w-]{32,64})$/.exec(h||'');return m&&HOST.test(m[1])?{host:m[1],code:m[2]}:null}
 let room=null;
 /* A link that carries a copy of the plan, so it works with no setup. Each new link is taken in once per device. */
-const KEEP=/^(trip|people|hours-[ab]|chess|albumlink|(tick|hide|idea|place|film|song|cdate|keep)-[\w-]{1,40})$/,okv=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&(!k.startsWith('hours-')||Array.isArray(v.days)&&['wake','sleep','ws','we','lunch'].every(i=>/^\d\d:\d\d$/.test(v[i]))),
+const KEEP=/^(us|trip|people|hours-[ab]|chess|albumlink|(tick|hide|idea|place|film|song|cdate|keep)-[\w-]{1,40})$/,okv=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&(k!=='us'||/^[\w-]{22}$/.test(v.k))&&(!k.startsWith('hours-')||Array.isArray(v.days)&&['wake','sleep','ws','we','lunch'].every(i=>/^\d\d:\d\d$/.test(v[i]))),
 planLink=()=>{const o={};for(const k in S)if(KEEP.test(k))o[k]=S[k];return location.origin+location.pathname+'#us='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
 takeIn=()=>{const m=/#us=([\w-]+)$/.exec(location.hash);if(!m||room||ls('overlap-from')===m[1])return;try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),n={...ls(LS)};for(const k in o)if(KEEP.test(k)&&okv(k,o[k]))n[k]=o[k];ls(LS,n);ls('overlap-from',m[1])}catch{}};
 const roomUrl=(r,id)=>`https://${r.host}/rooms/${r.code}${id?'/'+id:''}.json`,invite=()=>location.origin+location.pathname+`#join=${room.host}~${room.code}`;
@@ -282,6 +288,12 @@ async function kiwi(q){let r;try{r=await fetch('https://mcp.kiwi.com',{method:'P
 $('trees').innerHTML=[[628,120],[668,90],[712,140],[756,100],[800,126],[868,96],[925,130],[985,104],[1040,140],[1100,110],[1160,134]].map(([x,h])=>`<path d="M${x} ${560-h}l${h*.16} ${h*.36}h-${h*.07}l${h*.13} ${h*.3}h-${h*.08}l${h*.12} ${h*.4}h-${h*.52}l${h*.12} -${h*.4}h-${h*.08}l${h*.13} -${h*.3}h-${h*.07}z"/>`).join('');
 const trip=()=>S.trip&&valid(S.trip.date)?S.trip:null,meet=t=>toMs(t.dir==='AB'?'b':'a',t.date,/^\d\d:\d\d$/.test(t.time)?t.time:'12:00');
 const cond=(p,t)=>({s:'probably asleep',w:'at work',f:'free'})[state(p,t)];
+/* Opening photos. us.bin is encrypted; its key exists only in the couple's own link and saved plan, never in this repo. */
+let usKey='';async function faces(){const k=S.us?.k;if(!WEB||!k||k===usKey)return;usKey=k;try{
+ const u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),q=await fetch('us.bin');if(!q.ok)throw 0;const f=new Uint8Array(await q.arrayBuffer()),
+ key=await crypto.subtle.importKey('raw',u(k),'AES-GCM',false,['decrypt']),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:f.slice(0,12)},key,f.slice(12)))),
+ im=await Promise.all(['a','b'].map(async p=>{const i=new Image;i.src=URL.createObjectURL(new Blob([u(o[p])],{type:'image/jpeg'}));i.alt=nm(p);await i.decode();return i}));
+ $('us').replaceChildren(...im);$('us').hidden=false;$('hero').classList.add('with')}catch(e){usKey='';console.warn('Opening photos not shown',e)}}
 function hero(){const now=Date.now();
  for(const p of'ab'){const d=loc(p,now),e=$('c'+p);e.firstChild.textContent=hm(d);e.lastChild.textContent=(named(p)?nm(p)+' in ':'')+CT[p]+', '+cond(p,now)}
  const t=trip(),big=$('count').firstChild,lab=$('count').lastChild;let prog=.08;
@@ -559,7 +571,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-v]'),b=e.t
 async function pushAll(){if(!room)return;for(const k of Object.keys(S))if(/^(pic|keep)-/.test(k)){const r=await st('readonly',s=>s.get(k)).catch(()=>null);if(r&&!r.up)await push(k,r).catch(()=>{})}}
 let pushed=false;
 
-function draw(first){hero();const w=S[wkId()]||{};document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',!!w[b.dataset.w]));calls();if(first)hours();fares();buy();idea();film();music();chess();media();if(ready&&room&&!pushed){pushed=true;pushAll()}place('london');place('chilliwack')}
+function draw(first){hero();faces();const w=S[wkId()]||{};document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',!!w[b.dataset.w]));calls();if(first)hours();fares();buy();idea();film();music();chess();media();if(ready&&room&&!pushed){pushed=true;pushAll()}place('london');place('chilliwack')}
 /* Sharing, website only */
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);say(m)}catch{say('Copying is blocked. Select the text and copy it by hand.')}};
 function setup(){const D=$('sdlg'),B=$('sbody'),x='<button type="button" id="sx">Close</button>';
