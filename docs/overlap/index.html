@@ -53,11 +53,15 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 #trip button:hover{background:#fff;color:var(--k)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);display:flex;overflow-x:auto;padding:0 max(8px,calc(4vw - 8px))}
 nav a{flex:none;padding:12px 12px;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
-.us{position:absolute;inset:132px 0 68px;display:grid;grid-template-columns:1fr 1fr}
-.us img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:68% 0;display:block}.us img+img{object-position:46% 20%}
-.with svg{display:none}.with #count{left:50%;right:auto;top:auto;bottom:84px;transform:translateX(-50%);width:176px;height:176px;border-radius:50%;background:#c81606;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 14px}
-.with #count .big{font-size:62px}.with #count span{font-size:15px;line-height:1.2}
-@media(max-width:680px){.us{inset:132px 0 100px}.with #count{bottom:112px;width:148px;height:148px}.with #count .big{font-size:48px}.with #count span{font-size:14px}}
+.us{position:absolute;inset:0 0 62px}
+.us img{position:absolute;top:0;width:66%;height:100%;object-fit:cover;display:block}
+.us img:first-child{left:0;object-position:100% 0;-webkit-mask:linear-gradient(90deg,#000 50%,#0000);mask:linear-gradient(90deg,#000 50%,#0000)}
+.us img:last-child{right:0;object-position:44% 20%;-webkit-mask:linear-gradient(270deg,#000 50%,#0000);mask:linear-gradient(270deg,#000 50%,#0000)}
+.us::after{content:"";position:absolute;inset:0;background:linear-gradient(#17120f66,#17120f00 70px,#17120f00 52%,#17120fcc 84%,#17120f)}
+#hero.with svg{display:none}#hero.with{color:#fff;background:linear-gradient(90deg,#b34a78 38%,#a87f10 62%)}.with .clk,.with h1,.with #save{text-shadow:0 1px 10px #000a}.with .clk{top:auto;bottom:80px}
+.with #count{left:50%;right:auto;top:auto;bottom:84px;transform:translateX(-50%);width:190px;height:190px;border-radius:50%;background:#c81606;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 14px}
+.with #count .big{font-size:66px}.with #count span{font-size:15px;line-height:1.2}
+@media(max-width:680px){.us{inset:0 0 100px}.us img:first-child{object-position:74% 0}.us img:last-child{object-position:46% 0}.with h1{clip-path:inset(50%)}.with .clk{bottom:112px}.with #count{bottom:196px;width:136px;height:136px;padding:0 10px}.with #count .big{font-size:42px}.with #count span{font-size:13px}}
 /* week */
 #wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:2px solid var(--line)}
 #wk button{border:0;border-right:2px solid var(--line);flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-height:104px;padding:12px;line-height:1.25}
@@ -147,10 +151,10 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 <g fill="#fff"><circle class="disc" id="d2" cx="600" cy="310" r="128"/><circle class="disc" id="d3" cx="600" cy="310" r="128"/></g>
 <g clip-path="url(#cl)"><circle class="disc" id="d4" cx="600" cy="310" r="128" fill="#ff5a3c"/></g>
 </svg>
+<div class="us" id="us" hidden></div>
 <h1>Overlap</h1><span id="save" role="status"></span>
 <div class="clk" id="ca"><b>--:--</b><span></span></div>
 <div class="clk" id="cb"><b>--:--</b><span></span></div>
-<div class="us" id="us" hidden></div>
 <div id="count" aria-live="off"><div class="big">?</div><span>days until you meet</span></div>
 <div id="trip"><span id="tripline">No visit booked yet. Pick a date, even a pencilled one.</span><span class="row"><button id="sharebtn" hidden>Send it</button><button id="tripbtn">Set the day</button></span></div>
 </div>
