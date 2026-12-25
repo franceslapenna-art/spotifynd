@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Overlap</title>
-<meta name="claude:search" content="A shared long-distance relationship planner for a couple split between London and Chilliwack, BC. Counts down to the next visit, shows when both are free to call, checks fares both ways, suggests dates to do apart, and keeps lists of offbeat places in each city. Bold pink and yellow gig-poster look with two discs that slide together as the visit gets closer.">
+<meta name="claude:search" content="A shared long-distance relationship planner for a couple split between London and Chilliwack, BC. Counts down to the next visit, shows call times, checks fares both ways, and keeps date ideas, films, music with a player, chess dates, photos, tickets and offbeat places. Bold pink and yellow gig-poster look with two discs that slide together as the visit gets closer.">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ff7ab8"><meta name="apple-mobile-web-app-title" content="Overlap"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -99,7 +99,25 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;font-weight:600;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
 #toast[hidden]{display:none}#toast button{border:0;text-decoration:underline;min-height:36px;padding:0 4px}
 #toast button:hover{background:none}
-@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}#wk{grid-template-columns:minmax(0,1fr)}#wk button{border-right:0;border-bottom:2px solid var(--line);min-height:56px;flex-direction:row;align-items:center}#wk button:last-child{border-bottom:0}.day{grid-template-columns:52px minmax(0,1fr)}.mon div{font-size:13px}.mon .l{font-size:0}.mon .l::first-letter{font-size:13px}}
+.r{background:#c81606;color:#fff;--ink:#fff;--mut:#ffdcd6;--line:#fff;--soft:#a31204;--bg:#c81606;color-scheme:dark}
+.r .go,.r button[aria-pressed=true]{color:#c81606}.r .go:hover{background:var(--yel);color:var(--k);border-color:var(--yel)}.r .it.done h3{text-decoration-color:#fff}.r .it .tick[aria-pressed=true]{background:#fff;color:#c81606;border-color:#fff}.r select option{color:#17120f}
+.d{background:#17120f;color:#fff;--ink:#fff;--mut:#cfc4b9;--line:#fff;--soft:#3a312c;--bg:#17120f;color-scheme:dark}.d .go{color:#17120f}
+#dec{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:10px}
+#dec>div{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--yel);color:var(--k);padding:16px;display:grid;gap:6px;align-content:start;--ink:#17120f;--line:#17120f;--mut:#51440a;--soft:#ffe663}
+#dec>div:nth-child(even){background:var(--pink);--mut:#4a2338;--soft:#ff9dcb}#dec .big{font-size:38px}#dec .tick{justify-self:start;padding:4px 12px;min-height:44px}#dec .tick[aria-pressed=true]{background:var(--k);color:#fff}#dec a{display:inline-flex;min-height:40px;align-items:center;margin-right:12px;font-size:14px}
+#play{width:100%;height:640px;border:2px solid #5a4460;display:block;background:#1d1320}
+.cd{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:2px 14px;border-top:1px solid var(--line);padding:10px 0;align-items:start}.cd>b{grid-row:1/4}.cd p{grid-column:2;font-size:15px}.cd>span:last-of-type{font-weight:700;white-space:nowrap}
+.sq{height:44px;padding:0;background:repeating-conic-gradient(var(--ink) 0 25%,var(--bg) 0 50%) 0 0/44px 44px}
+.sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line)}.sc>div{padding:14px;text-align:center}.sc>div+div{border-left:2px solid var(--line)}.sc .big{font-size:46px;margin:4px 0}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:10px}
+#pics button{padding:0;border:0;display:block;text-align:left;font-weight:500;font-size:14px}#pics .im{aspect-ratio:1;background:#3a312c;display:grid;place-items:center;overflow:hidden;padding:0;margin-bottom:4px;text-align:center}
+#pics img,.tk img{width:100%;height:100%;object-fit:cover;display:block}
+#tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) 96px;background:var(--yel);color:var(--k);--ink:#17120f;--line:#17120f;--mut:#51440a;--soft:#ffe663;min-height:130px}.tk:nth-child(even){background:var(--pink);--mut:#4a2338;--soft:#ff9dcb}
+.tk>div:first-child{padding:14px;display:grid;gap:2px;align-content:start}.tk>button{border:0;border-left:3px dashed var(--k);padding:0;font-size:14px;overflow:hidden}.tk h3{overflow-wrap:anywhere}
+.up{position:relative}.row>.up{flex:0 0 auto}.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.up:focus-within{outline:3px solid var(--red);outline-offset:2px}
+#vw{width:min(860px,calc(100vw - 24px))}#vw img{max-width:100%;max-height:62vh;display:block;margin:auto}
+@media(max-width:680px){.cd{grid-template-columns:78px minmax(0,1fr)}.cd>span:last-of-type{grid-column:2;grid-row:3}.two{grid-template-columns:minmax(0,1fr)}#wk{grid-template-columns:minmax(0,1fr)}#wk button{border-right:0;border-bottom:2px solid var(--line);min-height:56px;flex-direction:row;align-items:center}#wk button:last-child{border-bottom:0}.day{grid-template-columns:52px minmax(0,1fr)}.mon div{font-size:13px}.mon .l{font-size:0}.mon .l::first-letter{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.disc{transition:transform .9s cubic-bezier(.2,.8,.2,1)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
@@ -131,7 +149,7 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 <div id="trip"><span id="tripline">No visit booked yet. Pick a date, even a pencilled one.</span><span class="row"><button id="sharebtn" hidden>Send it</button><button id="tripbtn">Set the day</button></span></div>
 </div>
 
-<nav aria-label="Sections"><a href="#week">This week</a><a href="#calls">Calls</a><a href="#flights">Flights</a><a href="#dates">Dates apart</a><a href="#london">London</a><a href="#chilliwack">Chilliwack</a></nav>
+<nav aria-label="Sections"><a href="#week">This week</a><a href="#calls">Calls</a><a href="#flights">Flights</a><a href="#dates">Dates apart</a><a href="#films">Films</a><a href="#music">Music</a><a href="#passalong">Passalong</a><a href="#chess">Chess</a><a href="#album">Album</a><a href="#keep">Tickets</a><a href="#london">London</a><a href="#chilliwack">Chilliwack</a></nav>
 
 <section id="week"><div><h2>Keep it ticking</h2><p class="mut">Five small things a week. Clears itself every Monday.</p></div><div id="wk"></div></section>
 
@@ -159,6 +177,35 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 <div class="seg" id="iseg"></div><div class="list" id="ilist"></div>
 <form class="row" id="iform"><label for="i-t" style="flex:3 1 220px">Your own idea<input id="i-t" maxlength="90" required></label><button class="go">Add it</button></form></section>
 
+<section id="films" class="r"><div><h2>Films to watch</h2><p>Tick them off as you go. Press play at the same moment and leave the call on.</p></div>
+<div class="row"><button class="go" id="fpick">Pick one for us</button><b id="fpicked" role="status" style="align-self:center"></b></div>
+<div class="seg" id="fseg"></div><div class="list" id="flist"></div>
+<form class="row" id="fform"><label for="m-t" style="flex:3 1 200px">Add a film<input id="m-t" maxlength="90" required></label><label for="m-c">Under<select id="m-c"></select></label><button class="go">Add it</button></form>
+<div style="margin-top:44px"><h3 style="font-size:26px">Cinema spotlight, decade by decade</h3><p>One film from each, a hundred years in eleven nights.</p></div><div id="dec" tabindex="0" aria-label="Decades"></div></section>
+
+<section id="music"><div><h2>Music</h2><p>Tap a song and it plays in Passalong, just below.</p></div>
+<div class="list" id="slist"></div>
+<form class="row" id="sform"><label for="g-t" style="flex:1 1 180px">Song or playlist<input id="g-t" maxlength="90" required></label><label for="g-u" style="flex:2 1 220px">Link<input id="g-u" type="url" placeholder="https://" required></label><button class="go">Add it</button></form></section>
+
+<section id="passalong" class="d" style="background:#1d1320;--bg:#1d1320"><div><h2>Passalong</h2><p>Paste a song from Spotify, YouTube, Apple Music or Deezer and it plays here, whichever app you each use. <a href="../" target="_blank" rel="noopener">Open it on its own</a></p></div>
+<iframe id="play" title="Passalong player" src="../" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write; clipboard-read"></iframe></section>
+
+<div class="sq" aria-hidden="true"></div>
+<section id="chess"><div><h2>Chess</h2><p>Javokhir Sindarov is the world champion. He beat Gukesh 7½ to 5½ in Geneva on 10 December 2026.</p></div>
+<div class="two"><div><h3>Your running score</h3><div class="sc" id="score" style="margin:12px 0"></div><div class="row"><a class="btn go" href="https://lichess.org/#friend" target="_blank" rel="noopener">Play each other on Lichess</a><button class="link" id="sreset">Start again</button></div><p class="sm mut" style="margin-top:8px">Pick Correspondence there and one game can last all week, a move at a time. It's free.</p></div>
+<div><h3>Dates that matter</h3><div id="cds" style="margin-top:12px"></div><button id="cmore" style="margin-top:10px">Show the whole year</button>
+<form class="row" id="cform" style="margin-top:16px"><label for="c-d">Date<input type="date" id="c-d" required></label><label for="c-t" style="flex:2 1 160px">What<input id="c-t" maxlength="90" required></label><button class="go">Add it</button></form></div></div>
+<div style="margin-top:44px"><h3 style="font-size:26px">Chess places in London</h3><p id="cfor"></p></div><div class="list" id="clist"></div></section>
+
+<section id="album" class="d"><div><h2>Album</h2><p id="ainfo"></p></div>
+<div class="row"><label class="btn go up">Add photos<input type="file" id="afile" accept="image/*" multiple></label><a class="btn" id="aopen" target="_blank" rel="noopener" hidden>Open our shared album</a><button id="alink">Link a shared album</button></div>
+<form class="row" id="aform" hidden><label for="a-u" style="flex:3 1 240px">Album link from iCloud or Google Photos<input id="a-u" type="url" placeholder="https://"></label><button class="go">Save</button></form>
+<div id="pics"></div></section>
+
+<section id="keep"><div><h2>Ticket drawer</h2><p>Boarding passes, gig stubs, receipts from good dinners. Add a photo or PDF, or just write it down.</p></div>
+<div id="tks"></div>
+<form class="row" id="kform"><label for="k-t" style="flex:2 1 180px">What is it<input id="k-t" maxlength="90" required></label><label for="k-k">Kind<select id="k-k"><option>Flight</option><option>Train or bus</option><option>Gig</option><option>Film</option><option>Museum</option><option>Food</option><option>Letter</option><option>Other</option></select></label><label for="k-d">Date<input type="date" id="k-d"></label><label for="k-n" style="flex:2 1 180px">Note<input id="k-n" maxlength="200"></label><label class="btn up"><span id="kname">Photo or PDF</span><input type="file" data-live accept="image/*,application/pdf"></label><button class="go">Keep it</button></form></section>
+
 <section id="london" class="p"></section>
 <section id="chilliwack" class="y"></section>
 <section style="background:#17120f;color:#fff;padding-block:28px"><p class="sm">Small venues move and close, so check before you travel. Places marked "2026 listings" turned up in listings or press this year. The rest come from general knowledge and need a quick look first.</p></section>
@@ -171,6 +218,7 @@ dialog::backdrop{background:#17120fb3}dialog form{display:grid;gap:14px}dialog h
 <label for="t-ok">Status<select id="t-ok"><option value="p">Pencilled in</option><option value="b">Flights booked</option></select></label>
 <div class="row"><button class="go">Save</button><button type="button" id="tclose">Cancel</button><button type="button" class="link" id="tdel">Remove visit</button></div></form></dialog>
 <dialog id="sdlg" aria-labelledby="st"><div id="sbody" style="display:grid;gap:14px"></div></dialog>
+<dialog id="vw" aria-label="Photo"><div id="vbody" style="display:grid;gap:12px"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script>
@@ -213,7 +261,7 @@ RULES='{\n  "rules": {\n    "rooms": {\n      "$code": {\n        ".read": "$cod
 function readRoom(h){const m=/#join=([a-z0-9.-]+)~([\w-]{32,64})$/.exec(h||'');return m&&HOST.test(m[1])?{host:m[1],code:m[2]}:null}
 let room=null;
 /* A link that carries a copy of the plan, so it works with no setup. Each new link is taken in once per device. */
-const KEEP=/^(trip|people|hours-[ab]|(tick|hide|idea|place)-[\w-]{1,40})$/,okv=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&(!k.startsWith('hours-')||Array.isArray(v.days)&&['wake','sleep','ws','we','lunch'].every(i=>/^\d\d:\d\d$/.test(v[i]))),
+const KEEP=/^(trip|people|hours-[ab]|chess|albumlink|(tick|hide|idea|place|film|song|cdate|keep)-[\w-]{1,40})$/,okv=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&(!k.startsWith('hours-')||Array.isArray(v.days)&&['wake','sleep','ws','we','lunch'].every(i=>/^\d\d:\d\d$/.test(v[i]))),
 planLink=()=>{const o={};for(const k in S)if(KEEP.test(k))o[k]=S[k];return location.origin+location.pathname+'#us='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
 takeIn=()=>{const m=/#us=([\w-]+)$/.exec(location.hash);if(!m||room||ls('overlap-from')===m[1])return;try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),n={...ls(LS)};for(const k in o)if(KEEP.test(k)&&okv(k,o[k]))n[k]=o[k];ls(LS,n);ls('overlap-from',m[1])}catch{}};
 const roomUrl=(r,id)=>`https://${r.host}/rooms/${r.code}${id?'/'+id:''}.json`,invite=()=>location.origin+location.pathname+`#join=${room.host}~${room.code}`;
@@ -408,7 +456,110 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tick],[dat
  else if(del){const o=S[del];if(put(del,null))say('Removed',()=>put(del,o))}
  else if(put('hide-'+hide,{at:Date.now()}))say('Removed',()=>put('hide-'+hide,null))});
 
-function draw(first){hero();const w=S[wkId()]||{};document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',!!w[b.dataset.w]));calls();if(first)hours();fares();buy();idea();place('london');place('chilliwack')}
+/* Films: id, title, year, director, note, shelf */
+const FK=['Musicals','Classics','Must watch','Chess films'],FM=[
+['singin','Singin\' in the Rain',1952,'Stanley Donen, Gene Kelly','The happiest film ever made about bad microphones.','Musicals'],
+['cherb','The Umbrellas of Cherbourg',1964,'Jacques Demy','Every word is sung. Lovers kept apart by distance, so have tissues.','Musicals'],
+['cabaret','Cabaret',1972,'Bob Fosse','Berlin nightlife while everything goes wrong outside.','Musicals'],
+['phantom','Phantom of the Paradise',1974,'Brian De Palma','Glam rock horror that flopped nearly everywhere except Winnipeg.','Musicals'],
+['rocky','The Rocky Horror Picture Show',1975,'Jim Sharman','See it with a crowd that shouts back.','Musicals'],
+['jazz','All That Jazz',1979,'Bob Fosse','A choreographer directs his own collapse.','Musicals'],
+['shop','Little Shop of Horrors',1986,'Frank Oz','Man-eating plant, doo-wop chorus.','Musicals'],
+['hedwig','Hedwig and the Angry Inch',2001,'John Cameron Mitchell','Punk, wigs and one perfect song about finding your other half.','Musicals'],
+['sing','Sing Street',2016,'John Carney','Dublin, 1985. A boy starts a band to impress a girl.','Musicals'],
+['city','City Lights',1931,'Charlie Chaplin','Silent, funny, and the last minute will finish you.','Classics'],
+['m','M',1931,'Fritz Lang','The city\'s criminals hunt a killer.','Classics'],
+['casa','Casablanca',1942,'Michael Curtiz','Better than its reputation, which is hard.','Classics'],
+['brief','Brief Encounter',1945,'David Lean','Two people, one station café, a lot of trains.','Classics'],
+['stairs','A Matter of Life and Death',1946,'Powell and Pressburger','They fall in love over a radio, before they ever meet.','Classics'],
+['shoes','The Red Shoes',1948,'Powell and Pressburger','Ballet in colours that look illegal.','Classics'],
+['third','The Third Man',1949,'Carol Reed','Vienna, shadows, a zither and that entrance.','Classics'],
+['window','Rear Window',1954,'Alfred Hitchcock','Nosy neighbour is right for once.','Classics'],
+['hunter','The Night of the Hunter',1955,'Charles Laughton','A fairy tale with a very bad preacher.','Classics'],
+['hot','Some Like It Hot',1959,'Billy Wilder','Two musicians hide in an all-women band. Perfect last line.','Classics'],
+['mood','In the Mood for Love',2000,'Wong Kar-wai','Two neighbours, noodles, and nothing said out loud.','Must watch'],
+['paris','Paris, Texas',1984,'Wim Wenders','A man walks out of the desert. Save it for a quiet night.','Must watch'],
+['withnail','Withnail and I',1987,'Bruce Robinson','Camden squalor goes on holiday by mistake.','Must watch'],
+['house','House',1977,'Nobuhiko Obayashi','A house eats schoolgirls. The piano helps.','Must watch'],
+['harold','Harold and Maude',1971,'Hal Ashby','Funerals, a banjo and an unlikely romance.','Must watch'],
+['sunrise','Before Sunrise',1995,'Richard Linklater','One night, one city, two strangers who won\'t stop talking.','Must watch'],
+['fire','Portrait of a Lady on Fire',2019,'Céline Sciamma','A painter, her subject and an island.','Must watch'],
+['days','Perfect Days',2023,'Wim Wenders','Tokyo toilet cleaner with excellent cassettes.','Must watch'],
+['bobby','Searching for Bobby Fischer',1993,'Steven Zaillian','A chess kid learns when not to be ruthless. Called Innocent Moves in the UK.','Chess films'],
+['katwe','Queen of Katwe',2016,'Mira Nair','Phiona Mutesi, from Kampala to the Olympiad.','Chess films'],
+['computer','Computer Chess',2013,'Andrew Bujalski','Awkward programmers, a motel, filmed on 1960s video cameras.','Chess films'],
+['seal','The Seventh Seal',1957,'Ingmar Bergman','The one where he plays chess with Death.','Chess films']],
+DEC=[['d20','The Passion of Joan of Arc',1928,'Carl Theodor Dreyer','A trial told almost entirely in faces.'],['d30','Bringing Up Baby',1938,'Howard Hawks','Cary Grant, Katharine Hepburn, one leopard.'],['d40','Meshes of the Afternoon',1943,'Maya Deren, Alexander Hammid','Fourteen minutes that invented the dream sequence as you know it.'],['d50','Tokyo Story',1953,'Yasujiro Ozu','Parents visit their busy children. Ring yours after.'],['d60','Cléo from 5 to 7',1962,'Agnès Varda','Ninety minutes of waiting for news, walking around Paris.'],['d70','Killer of Sheep',1978,'Charles Burnett','Everyday life in Watts, on a tiny budget and a great soundtrack.'],['d80','Do the Right Thing',1989,'Spike Lee','The hottest day of the year on one Brooklyn block.'],['d90','La Haine',1995,'Mathieu Kassovitz','Three friends, twenty-four hours, black and white.'],['d00','Spirited Away',2001,'Hayao Miyazaki','A bathhouse for spirits. Watch it with subtitles.'],['d10','Moonlight',2016,'Barry Jenkins','One life in three parts.'],['d20s','Aftersun',2022,'Charlotte Wells','A holiday, a camcorder, and what she missed.']];
+const enc=encodeURIComponent,flinks=(t,y)=>`<a href="https://www.youtube.com/results?search_query=${enc(t+' '+(y||'')+' trailer')}" target="_blank" rel="noopener">Trailer</a><a href="https://www.justwatch.com/uk/search?q=${enc(t)}" target="_blank" rel="noopener">Where to watch: UK</a><a href="https://www.justwatch.com/ca/search?q=${enc(t)}" target="_blank" rel="noopener">Canada</a>`;
+let fk='Musicals',decN='';$('m-c').innerHTML=FK.map(k=>`<option>${k}</option>`).join('');$('m-c').value='Must watch';
+const films=()=>[...FM.map(f=>['f-'+f[0],...f.slice(1)]),...Object.keys(S).filter(k=>k.startsWith('film-')).map(k=>[k,S[k].t,'','','',S[k].c,1])];
+function film(){$('fseg').innerHTML=[...FK,'All','Watched'].map(k=>`<button data-k="${k}" aria-pressed="${k===fk}">${k}</button>`).join('');
+ $('flist').innerHTML=films().filter(f=>fk==='All'||(fk==='Watched'?isDone(f[0]):f[5]===fk)).map(f=>`<div class="it${isDone(f[0])?' done':''}"><h3>${esc(f[1])}</h3>${tick(f[0],f[1])}<p>${esc([f[2],f[3]].filter(Boolean).join(', '))}${f[4]?(f[2]?'. ':'')+esc(f[4]):''}</p><div class="foot">${flinks(f[1],f[2])}${f[6]?`<button class="link" data-del="${esc(f[0])}">Delete</button>`:''}</div></div>`).join('')||'<p>Nothing here yet.</p>';
+ const at=$('dec').scrollLeft;$('dec').innerHTML=DEC.map(f=>`<div><span class="big">${Math.floor(f[2]/10)*10}s</span><h3>${esc(f[1])}</h3><b class="sm">${f[2]}, ${esc(f[3])}</b><p>${esc(f[4])}</p><div>${flinks(f[1],f[2])}</div><button class="tick" data-tick="f-${f[0]}" aria-pressed="${isDone('f-'+f[0])}">${isDone('f-'+f[0])?'Watched':'Mark as watched'}</button></div>`).join('');$('dec').scrollLeft=at}
+$('fseg').onclick=e=>{const k=e.target.dataset.k;if(k){fk=k;film();$('fseg').querySelector(`[data-k="${k}"]`).focus()}};
+$('fpick').onclick=()=>{const a=films().filter(f=>!isDone(f[0])&&(fk==='All'||f[5]===fk));const b=a.filter(f=>f[1]!==decN),f=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))];decN=f?.[1]||'';$('fpicked').textContent=f?`Tonight: ${f[1]}${f[2]?' ('+f[2]+')':''}`:'You have watched everything here.'};
+$('fform').onsubmit=e=>{e.preventDefault();const t=$('m-t').value.trim();if(t&&put('film-'+uid(),{t,c:$('m-c').value})){$('m-t').value='';say('Added')}};
+
+/* Music, played by Passalong in the frame */
+const AM='https://music.apple.com/',SG=[['sg-kinks','Waterloo Sunset','The Kinks. London',AM+'gb/album/waterloo-sunset/1528512217?i=1528512230'],['sg-dry','Scratchcard Lanyard','Dry Cleaning. London',AM+'gb/album/scratchcard-lanyard/1549505079?i=1549505089'],['sg-goat','Badibaba','Goat Girl. London',AM+'gb/album/badibaba/1530656152?i=1530656157'],['sg-xray','Oh Bondage, Up Yours!','X-Ray Spex, live at the Roxy, 1977. London',AM+'gb/album/oh-bondage-up-yours-recorded-live-at-the-roxy-london/1654191245?i=1654191246'],['sg-chwk','My Girl (Gone, Gone, Gone)','Chilliwack. Yes, that is the band\'s name',AM+'ca/album/my-girl-gone-gone-gone/1799193866?i=1799194103'],['sg-dest','Kaputt','Destroyer. Vancouver',AM+'ca/album/kaputt/1839148090?i=1839148438'],['sg-white','Hungry','White Lung. Vancouver',AM+'ca/album/hungry/1078770551?i=1078770619'],['sg-black','Druganaut','Black Mountain. Vancouver',AM+'ca/album/druganaut/977348446?i=977348449'],['sg-bang','One Night in Bangkok','Murray Head. From the musical Chess',AM+'gb/album/one-night-in-bangkok/1137184198?i=1137185775'],['sg-liza','Maybe This Time','Liza Minnelli. From Cabaret',AM+'gb/album/maybe-this-time/1475840603?i=1475840931']];
+const web=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch{return''}},canPlay=u=>/^https:\/\/(open\.spotify\.com\/(intl-\w+\/)?track\/|spotify\.link\/|(www\.|m\.|music\.)?youtube\.com\/(watch|shorts)|youtu\.be\/|music\.apple\.com\/.*(\?i=|\/song\/)|(www\.)?deezer\.com\/.*track|link\.deezer\.com\/)/.test(u);
+if(!WEB){$('passalong').hidden=true;document.querySelector('nav [href="#passalong"]').hidden=true}
+function music(){$('slist').innerHTML=[...Object.keys(S).filter(k=>k.startsWith('song-')).map(k=>[k,S[k].t,'Added by you',web(S[k].u),1]),...SG.filter(x=>!S['hide-'+x[0]])].map(x=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><h3>${esc(x[1])}</h3>${WEB&&canPlay(x[3])?`<button class="go" style="grid-column:2;grid-row:1/3" data-play="${esc(x[3])}" aria-label="Play ${esc(x[1])}">Play</button>`:`<a class="btn" style="grid-column:2;grid-row:1/3" href="${esc(x[3])}" target="_blank" rel="noopener">Open</a>`}<div class="foot"><span>${esc(x[2])}</span><button class="link" data-${x[4]?'del':'hide'}="${esc(x[0])}">Remove</button></div></div>`).join('')}
+$('slist').addEventListener('click',e=>{const u=e.target.closest('[data-play]')?.dataset.play;if(u){$('play').src='../?url='+enc(u);$('passalong').scrollIntoView()}});
+$('sform').onsubmit=e=>{e.preventDefault();const u=web($('g-u').value.trim()),t=$('g-t').value.trim();if(!u)return say('That link needs to start with https://');if(t&&put('song-'+uid(),{t,u})){e.target.reset();say(canPlay(u)?'Added. Tap Play to hear it here.':'Added. It opens in its own app.')}};
+
+/* Chess. [month-day or start, end, title, note, year it happened] */
+const CX=[['2026-12-26','2026-12-30','World Rapid & Blitz Championships','Istanbul. Rapid until the 28th, then two days of blitz. Magnus Carlsen defends both titles.'],['2026-12-28','2027-01-05','Hastings Chess Congress','On the south coast, about ninety minutes by train from London.'],['2027-01-15','2027-01-31','Tata Steel Chess','Wijk aan Zee, by the North Sea. Usually streamed live.'],['2027-05-10','2027-05-25','FIDE Grand Swiss','Isle of Man, 170 players, with places in the 2028 Candidates at stake.']],
+CR=[['02-10',1996,'A computer beats the champion','Deep Blue takes a game off Garry Kasparov in Philadelphia. Kasparov wins the match.'],['03-09',1943,'Bobby Fischer born','In Chicago.'],['05-11',1997,'Deep Blue wins the rematch','Kasparov loses the last game in New York in nineteen moves.'],['05-27',1851,'First international tournament','It opens in London, alongside the Great Exhibition.'],['06-21',1851,'The Immortal Game','Anderssen gives up both rooks, a bishop and his queen, and still mates Kieseritzky. Played in London.'],['07-20',1924,'World Chess Day','The day FIDE was founded in Paris.'],['07-23',1976,'Judit Polgár born','In Budapest. The strongest woman ever to play.'],['09-01',1972,'Fischer beats Spassky','Spassky resigns the last game by telephone in Reykjavik.'],['10-17',1956,'The Game of the Century','Fischer, aged 13, sacrifices his queen against Donald Byrne.'],['11-09',1985,'Kasparov becomes champion','The youngest yet, at 22.'],['11-28',2018,'Carlsen keeps his title in London','After twelve straight draws with Caruana, he wins the tie-break.'],['12-10',2026,'Sindarov becomes champion','In Geneva, over Gukesh.'],['12-12',2024,'Gukesh becomes champion','At 18, the youngest ever.']];
+let cAll=false;
+function chess(){const t=today(),y=+t.slice(0,4),L=[...CX.map(e=>[...e,'']),...Object.keys(S).filter(k=>k.startsWith('cdate-')&&valid(S[k].d)).map(k=>[S[k].d,S[k].d,S[k].t,'',k]),...CR.map(e=>{let d=`${y}-${e[0]}`;if(d<t)d=`${y+1}-${e[0]}`;const n=+d.slice(0,4)-e[1];return[d,d,e[2],e[3]+(n?` ${n} year${n>1?'s':''} ago ${d===t?'today':'that day'}.`:''),'']})].filter(e=>e[1]>=t).sort((a,b)=>a[0]<b[0]?-1:1);
+ $('cds').innerHTML=(cAll?L:L.slice(0,5)).map(e=>{const n=Math.round((Date.parse(e[0])-Date.parse(t))/D);return`<div class="cd"><b>${nice(e[0]).slice(4)}${e[1]!==e[0]?' to '+nice(e[1]).slice(4):''}${+e[0].slice(0,4)!==y?`<br><span class="sm mut">${e[0].slice(0,4)}</span>`:''}</b><h3>${esc(e[2])}</h3><span class="sm">${n<=0?'On now':n===1?'Tomorrow':'In '+n+' days'}</span><p>${esc(e[3])}${e[4]?`<button class="link" data-del="${esc(e[4])}">Delete</button>`:''}</p></div>`}).join('');
+ $('cmore').textContent=cAll?'Show fewer':'Show the whole year';
+ const c=S.chess||{},v=k=>Math.max(0,Math.floor(+c[k]||0));$('score').innerHTML=[['a',nm('a')],['d','Draws'],['b',nm('b')]].map(([k,n])=>`<div><b>${esc(n)}</b><div class="big">${v(k)}</div><button data-s="${k}" aria-label="Add one: ${esc(n)}">Add</button></div>`).join('');
+ $('cfor').textContent=`For ${named('b')?nm('b')+"'s":'the'} next visit.`;
+ $('clist').innerHTML=CP.filter(i=>!S['hide-'+i[0]]).map(i=>`<div class="it${isDone(i[0])?' done':''}"><h3>${esc(i[1])}</h3>${tick(i[0],i[1])}<p>${esc(i[3])}</p><div class="foot"><span>${esc(i[2])}</span><a href="https://www.google.com/maps/search/?api=1&query=${enc(i[1]+' '+i[2]+' London')}" target="_blank" rel="noopener">Map</a><button class="link" data-hide="${i[0]}">Remove</button></div></div>`).join('')}
+const CP=[['c-shop','Chess & Bridge','44 Baker Street','The London Chess Centre: sets, clocks and wall upon wall of books. Open every day.'],['c-simp','Simpson\'s in the Strand','Strand','Where the Immortal Game was played in 1851. It reopened in March 2026, with chess evenings planned upstairs. Book, and dress up a bit.'],['c-mate','ChessMate','The City','Weekly social chess on Mondays, with vinyl DJs once a month. The one to try first.'],['c-baca','BACA Chess Socials','Central London','Casual evenings in pubs and food halls. The venue moves, so check their site.'],['c-exch','Chess and Games Night, The Exchange','Westbourne Park','Weekly and relaxed, all levels, other board games too.'],['c-brix','Say It With Your Chess','Pop Brixton','Friendly social, no ratings talk needed. Check for the next date.'],['c-dra','Draughts','Waterloo','Board game café under the arches with hundreds of games. Good for a rainy afternoon.'],['c-norf','Giant chess set','Norfolk Square Gardens, Paddington','Outdoors and free. Bring your own drama.'],['c-fest','ChessFest','Trafalgar Square','Free, one Sunday in mid-July: giant boards and living chess. The 2027 date isn\'t out yet.'],['c-clas','London Chess Classic','London','Top grandmasters and open events, late November into December. 2027 dates to come.'],['c-lewis','Lewis Chessmen','British Museum, Room 40','Check first. The museum is lending them to Rouen as part of the Bayeux Tapestry swap, so they may be away.']];
+$('cmore').onclick=()=>{cAll=!cAll;chess()};
+$('score').onclick=e=>{const k=e.target.dataset.s;if(k){const o={a:0,b:0,d:0,...S.chess};if(put('chess',{...o,[k]:(+o[k]||0)+1}))say('Added',()=>put('chess',o));$('score').querySelector(`[data-s=${k}]`).focus()}};
+$('sreset').onclick=()=>{const o=S.chess;if(o&&put('chess',null))say('Score cleared',()=>put('chess',o))};
+$('cform').onsubmit=e=>{e.preventDefault();const t=$('c-t').value.trim();if(t&&put('cdate-'+uid(),{t,d:$('c-d').value})){cAll=true;chess();e.target.reset();say('Added')}};
+
+/* Photos and tickets. Files live in this device's IndexedDB; with sync on they also go to the database, beside the room. */
+const idb=new Promise((ok,no)=>{try{const q=indexedDB.open('overlap',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=no}catch(e){no(e)}});idb.catch(()=>{});
+const st=async(m,f)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const urls={},asked={},fileUrl=id=>`https://${room.host}/rooms/${room.code}-files/${id}.json`,
+toData=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)}),
+fromData=s=>{const m=/^data:(image\/jpeg|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(s||'');return m?new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]}):null};
+async function push(id,rec){if(!room||rec.up)return;const q=await fetch(fileUrl(id),{method:'PUT',body:JSON.stringify(await toData(rec.b))});if(q.ok)await st('readwrite',s=>s.put({...rec,up:1},id))}
+async function getFile(id){let r=await st('readonly',s=>s.get(id)).catch(()=>null);
+ if(!r&&room){const q=await fetch(fileUrl(id)).catch(()=>null),b=q?.ok?fromData(await q.json()):null;if(b){r={b,up:1};st('readwrite',s=>s.put(r,id)).catch(()=>{})}}
+ return r?.b||null}
+/* shrink also strips the location hidden inside phone photos */
+async function shrink(f,max){const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}}
+async function saveFile(id,b){const rec={b};await st('readwrite',s=>s.put(rec,id));urls[id]=URL.createObjectURL(b);navigator.storage?.persist?.().catch(()=>{});push(id,rec).catch(()=>{})}
+async function want(id){if(asked[id]||urls[id])return;asked[id]=1;const b=await getFile(id).catch(()=>null);if(b){urls[id]=URL.createObjectURL(b);media()}else{setTimeout(()=>{delete asked[id]},20000);document.querySelectorAll(`[data-w="${id}"]`).forEach(e=>e.textContent=room?'Still uploading from the other phone':'On the other phone')}}
+const binned={};function bin(id,label){const o=S[id];if(!put(id,null))return;const t=setTimeout(()=>{st('readwrite',s=>s.delete(id)).catch(()=>{});if(room)fetch(fileUrl(id),{method:'DELETE'}).catch(()=>{});if(urls[id])URL.revokeObjectURL(urls[id]);delete urls[id]},9000);say(label+' removed',()=>{clearTimeout(t);put(id,o)})}
+const newest=p=>Object.keys(S).filter(k=>k.startsWith(p)).sort((a,b)=>(S[b].at||0)-(S[a].at||0));
+function media(){const al=web(S.albumlink?.u||'');$('aopen').hidden=!al;if(al)$('aopen').href=al;$('alink').textContent=al?'Change the link':'Link a shared album';
+ $('ainfo').textContent=room?'Photos either of you add show up on both phones.':'Photos you add here stay on this phone. For one album you both add to, make a shared album in iCloud or Google Photos and link it here.';
+ $('pics').innerHTML=newest('pic-').map(k=>{const p=S[k];if(!urls[k])want(k);return`<button data-v="${esc(k)}"><span class="im">${urls[k]?`<img src="${urls[k]}" alt="${esc(p.cap||'Photo')}">`:`<span data-w="${esc(k)}">Loading</span>`}</span>${esc([p.cap,valid(p.d)?nice(p.d).slice(4)+' '+p.d.slice(0,4):''].filter(Boolean).join(', '))||'Add a caption'}</button>`}).join('')||'<p style="grid-column:1/-1">No photos yet. Start with the first bad selfie.</p>';
+ $('tks').innerHTML=newest('keep-').map(k=>{const p=S[k];if(p.f&&!urls[k])want(k);return`<div class="tk"><div><b class="sm">${esc([p.k,valid(p.d)?nice(p.d)+' '+p.d.slice(0,4):''].filter(Boolean).join(', '))}</b><h3>${esc(p.t)}</h3>${p.n?`<p class="sm">${esc(p.n)}</p>`:''}<div><button class="link sm" data-bin="${esc(k)}">Remove</button></div></div>${p.f?`<button data-v="${esc(k)}">${urls[k]?p.f==='pdf'?'Open PDF':`<img src="${urls[k]}" alt="${esc(p.t)}">`:`<span data-w="${esc(k)}">Loading</span>`}</button>`:'<div aria-hidden="true" style="border-left:3px dashed #17120f"></div>'}</div>`}).join('')||'<p>Nothing kept yet. Your first boarding pass goes here.</p>'}
+$('afile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,bad=0;if(!ready)return say('Still loading. Try again in a moment.');for(const f of fs){say(`Adding ${n+bad+1} of ${fs.length}`);try{const b=await shrink(f,1600),id='pic-'+uid();await saveFile(id,b);put(id,{cap:'',d:iso(new Date(f.lastModified||Date.now())),at:Date.now()+n});n++}catch{bad++}}say(bad?`${n} added. ${bad} couldn't be opened as photos.`:n===1?'Photo added':n+' photos added')};
+$('alink').onclick=()=>{$('aform').hidden=!$('aform').hidden;$('a-u').value=S.albumlink?.u||'';if(!$('aform').hidden)$('a-u').focus()};
+$('aform').onsubmit=e=>{e.preventDefault();const v=$('a-u').value.trim(),u=web(v);if(v&&!u)return say('That link needs to start with https://');if(put('albumlink',u?{u}:null)){$('aform').hidden=true;say(u?'Album linked':'Link removed')}};
+const kf=$('kform').querySelector('[type=file]');kf.onchange=()=>$('kname').textContent=kf.files[0]?kf.files[0].name.slice(0,24):'Photo or PDF';
+$('kform').onsubmit=async e=>{e.preventDefault();const f=kf.files[0],id='keep-'+uid(),t=$('k-t').value.trim();if(!t||!ready)return;let kind='';
+ if(f)try{if(f.type==='application/pdf'){if(f.size>5e6)return say('That PDF is over 5 MB. A screenshot works too.');await saveFile(id,new Blob([f],{type:'application/pdf'}));kind='pdf'}else{await saveFile(id,await shrink(f,2000));kind='img'}}catch{return say("That file couldn't be opened. Try a photo or a PDF.")}
+ if(put(id,{t,k:$('k-k').value,d:$('k-d').value,n:$('k-n').value.trim(),f:kind,at:Date.now()})){e.target.reset();$('kname').textContent='Photo or PDF';say('Kept')}};
+function view(k){const p=S[k],u=urls[k];if(!p||!u)return;const pic=k.startsWith('pic-'),pdf=p.f==='pdf';$('vbody').innerHTML=`${pdf?`<p><b>${esc(p.t)}</b></p><a class="btn go" href="${u}" target="_blank">Open the PDF</a>`:`<img src="${u}" alt="${esc(p.cap||p.t||'Photo')}">`}${pic?`<div class="row"><label for="v-c" style="flex:3 1 200px">Caption<input id="v-c" data-live maxlength="120"></label><label for="v-d">Date<input type="date" id="v-d" data-live></label></div>`:''}<div class="row"><button class="go" id="vx">Done</button><button id="vs">Send or save</button><button class="link" id="vr">Remove</button></div>`;
+ if(pic){$('v-c').value=p.cap||'';$('v-d').value=valid(p.d)?p.d:''}
+ $('vx').onclick=()=>{if(pic){const n={...S[k],cap:$('v-c').value.trim(),d:$('v-d').value};if(n.cap!==(p.cap||'')||n.d!==p.d)put(k,n)}$('vw').close()};$('vr').onclick=()=>{$('vw').close();bin(k,pic?'Photo':'Ticket')};
+ $('vs').onclick=async()=>{const b=await getFile(k);if(!b)return;const n='overlap-'+(valid(p.d)?p.d:'keep')+(pdf?'.pdf':'.jpg'),f=new File([b],n,{type:b.type});if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});const a=document.createElement('a');a.href=u;a.download=n;a.click()};$('vw').showModal()}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-v]'),b=e.target.closest('[data-bin]');if(v)view(v.dataset.v);if(b)bin(b.dataset.bin,'Ticket')});
+async function pushAll(){if(!room)return;for(const k of Object.keys(S))if(/^(pic|keep)-/.test(k)){const r=await st('readonly',s=>s.get(k)).catch(()=>null);if(r&&!r.up)await push(k,r).catch(()=>{})}}
+let pushed=false;
+
+function draw(first){hero();const w=S[wkId()]||{};document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',!!w[b.dataset.w]));calls();if(first)hours();fares();buy();idea();film();music();chess();media();if(ready&&room&&!pushed){pushed=true;pushAll()}place('london');place('chilliwack')}
 /* Sharing, website only */
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);say(m)}catch{say('Copying is blocked. Select the text and copy it by hand.')}};
 function setup(){const D=$('sdlg'),B=$('sbody'),x='<button type="button" id="sx">Close</button>';

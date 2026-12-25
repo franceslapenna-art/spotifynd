@@ -49,5 +49,8 @@ and appears at https://franceslapenna-art.github.io/spotifynd/overlap/ once it i
   Firebase Realtime Database, then gives a private link for the other. The link holds the database address
   and a random code; no names, code or address belong in this repository.
 - **Fares** come from Kiwi.com's open search service (`mcp.kiwi.com`), one request per day and direction.
+- **Music** plays in Passalong itself, embedded from the folder above with `?url=`.
+- **Photos and tickets** are shrunk and kept in the browser's IndexedDB. With syncing on they also go to the
+  database under the room's code plus `-files`. They are never in the "Send it" link.
 - **Clocks.** BC stopped changing its clocks in March 2026, so the page treats Chilliwack as UTC-7 all year.
 - The same file also runs as a Claude artifact, where it uses Claude's own storage and connectors.
