@@ -56,3 +56,13 @@ and appears at https://franceslapenna-art.github.io/spotifynd/overlap/ once it i
   database under the room's code plus `-files`. They are never in the "Send it" link.
 - **Clocks.** BC stopped changing its clocks in March 2026, so the page treats Chilliwack as UTC-7 all year.
 - The same file also runs as a Claude artifact, where it uses Claude's own storage and connectors.
+
+## Slaygebra
+
+Maths practice with a sense of humour, in `docs/slaygebra`. It appears at
+https://franceslapenna-art.github.io/spotifynd/slaygebra/ once it is on `main`.
+
+- Four topics (fractions, equations, geometry, pi), three levels each, five questions a round.
+- `questions.js` makes the questions, the step-by-step explanations and the hints for common mistakes.
+  `app.js` draws the pages and holds the praise words (`YAY`) and the kind "not yet" ones (`NOPE`).
+- Progress is kept in the browser's localStorage. There are no accounts and nothing is sent anywhere.
