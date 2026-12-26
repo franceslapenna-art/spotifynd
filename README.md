@@ -62,7 +62,9 @@ and appears at https://franceslapenna-art.github.io/spotifynd/overlap/ once it i
 Maths practice with a sense of humour, in `docs/slaygebra`. It appears at
 https://franceslapenna-art.github.io/spotifynd/slaygebra/ once it is on `main`.
 
-- Four topics (fractions, equations, geometry, pi), three levels each, five questions a round.
+- A path of twelve levels (fractions, equations, geometry, pi; easy, medium, hard) and a finale. Three of
+  five opens the next level; four of five on a locked one skips ahead. Points, a daily streak and ranks.
 - `questions.js` makes the questions, the step-by-step explanations and the hints for common mistakes.
-  `app.js` draws the pages and holds the praise words (`YAY`) and the kind "not yet" ones (`NOPE`).
+  `app.js` draws the pages and holds the praise words (`YAY`) and the "not yet" ones (`NOPE`).
+- The product pictures are 3D renders made with Blender. The script that made them is `tools/render_slaygebra.py`.
 - Progress is kept in the browser's localStorage. There are no accounts and nothing is sent anywhere.

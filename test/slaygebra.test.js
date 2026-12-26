@@ -35,6 +35,7 @@ test('a round has five different questions', () => {
     const r = Slay.round(t, l);
     assert.equal(r.length, 5, `${t} ${l}`);
   }
+  for (let i = 0; i < 100; i++) assert.equal(Slay.round('finale', 'hard').filter(Boolean).length, 5);
 });
 test('reads answers the way people type them', () => {
   for (const [s, v] of [['12', 12], [' 4,5 ', 4.5], ['1,080', 1080], ['3/4', 0.75], ['25%', 25], ['£40', 40], ['36π cm²', 36], ['90°', 90], ['.5', 0.5]]) assert.equal(Slay.parse(s), v, s);
